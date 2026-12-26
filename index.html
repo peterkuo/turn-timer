@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="turn-timer — a simple offline counter for phones, tablets and desktops.">
+  <meta name="apple-mobile-web-app-title" content="Turn Timer">
+  <meta name="description" content="Turn Timer — an offline multi-player turn timer for 2–8 players, board games, debates, and meetings.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="turn-timer">
-  <meta property="og:description" content="turn-timer — a simple offline counter for phones, tablets and desktops.">
-  <title>turn-timer</title>
+  <meta property="og:title" content="Turn Timer">
+  <meta property="og:description" content="Turn Timer — an offline multi-player turn timer for 2–8 players, board games, debates, and meetings.">
+  <title>Turn Timer</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +18,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./timer-core.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,25 +26,181 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">turn-timer</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle">Turn Timer</strong>
+        <span class="meta-line" dir="ltr"><span id="version">v001 · Beta</span> · by TaiOne</span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <section id="setupView" class="view setup-view" aria-label="Setup">
+      <div class="card">
+        <div class="row-between">
+          <span class="field-label" data-text="modeLabel">Mode</span>
+          <button id="soundToggleSetup" type="button" class="pill-toggle" aria-pressed="true">
+            <svg class="ico ico-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>
+            <svg class="ico ico-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <span id="soundToggleSetupLabel" data-text="soundOn">Sound on</span>
+          </button>
+        </div>
+        <div class="segmented" role="group" aria-label="Timer mode">
+          <button id="modePoolBtn" type="button" class="seg-btn" aria-pressed="true" data-text="modePool">Time pool</button>
+          <button id="modeTurnBtn" type="button" class="seg-btn" aria-pressed="false" data-text="modeTurn">Per turn</button>
+        </div>
+        <p id="modeHint" class="hint-text" data-text="modePoolHint">Each player gets a personal clock with optional increment per turn.</p>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="field-label" data-text="timeLabel">Time</span>
+          <span id="timePreview" class="mono-badge" dir="ltr">05:00</span>
+        </div>
+        <div id="timePresets" class="preset-row"></div>
+        <div class="stepper-row">
+          <button id="timeMinusBig" type="button" class="step-btn" dir="ltr">−1m</button>
+          <button id="timeMinusSmall" type="button" class="step-btn" dir="ltr">−15s</button>
+          <button id="timePlusSmall" type="button" class="step-btn" dir="ltr">+15s</button>
+          <button id="timePlusBig" type="button" class="step-btn" dir="ltr">+1m</button>
+        </div>
+        <div id="incrementBlock" class="sub-block">
+          <div class="row-between">
+            <span class="field-label" data-text="incLabel">Increment</span>
+            <span id="incPreview" class="mono-badge" dir="ltr">+5s</span>
+          </div>
+          <div id="incPresets" class="preset-row"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="field-label" data-text="playersLabel">Players</span>
+          <div class="count-stepper">
+            <button id="playersMinus" type="button" class="round-btn" aria-label="Remove player">−</button>
+            <output id="playerCountOut" class="mono-count" dir="ltr">4</output>
+            <button id="playersPlus" type="button" class="round-btn" aria-label="Add player">+</button>
+          </div>
+        </div>
+        <div id="playerNamesGrid" class="names-grid"></div>
+      </div>
+
+      <button id="startBtn" type="button" class="primary-btn">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span data-text="start">Start timer</span>
+      </button>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <section id="playView" class="view play-view" aria-label="Active timer" hidden>
+      <div class="play-meta">
+        <span class="meta-pill"><span data-text="roundLabel">Round</span> <strong id="roundNum" class="tabular" dir="ltr">1</strong></span>
+        <span class="meta-pill"><span data-text="activeLabel">Active</span> <strong id="activeCountNum" class="tabular" dir="ltr">4/4</strong></span>
+        <button id="soundTogglePlay" type="button" class="icon-btn compact-icon" aria-pressed="true" aria-label="Sound">
+          <svg class="ico ico-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          <svg class="ico ico-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+      </div>
+
+      <div id="playerStrip" class="player-strip" role="list" aria-label="Players"></div>
+
+      <button id="nextBtn" type="button" class="tap-pad" aria-live="off">
+        <span class="pad-top">
+          <span id="activePlayerDot" class="pad-dot" aria-hidden="true"></span>
+          <span id="activePlayerName" class="pad-name">Player 1</span>
+          <span id="activeBadge" class="pad-badge" data-text="runningTag">Running</span>
+        </span>
+        <span id="clockDisplay" class="clock-digits" dir="ltr">05:00</span>
+        <span class="pad-sub" dir="ltr">
+          <span id="overtimeDisplay" class="overtime-tag" hidden>+00:00</span>
+          <span id="turnMetaDisplay" class="turn-meta">Turn 00:00</span>
+          <span id="incTag" class="inc-tag" hidden>+5s</span>
+        </span>
+        <span id="padHint" class="pad-hint" data-text="tapNext">Tap for next player</span>
+        <span class="progress-track" aria-hidden="true"><span id="progressFill" class="progress-fill"></span></span>
+      </button>
+
+      <div class="action-row">
+        <button id="pauseBtn" type="button" class="action-btn">
+          <svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span id="pauseBtnLabel" data-text="pause">Pause</span>
+        </button>
+        <button id="skipBtn" type="button" class="action-btn">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span data-text="markDone">Done / Skip</span>
+        </button>
+        <button id="statsBtn" type="button" class="action-btn" aria-haspopup="dialog">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg>
+          <span data-text="stats">Stats</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="doneView" class="view done-view" aria-label="Summary" hidden>
+      <div class="card">
+        <h2 class="done-heading" data-text="sessionDone">Session finished</h2>
+        <div class="summary-kpis">
+          <div class="kpi">
+            <span class="kpi-label" data-text="totalTime">Total time</span>
+            <strong id="doneTotalTime" class="kpi-value tabular" dir="ltr">00:00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="roundLabel">Round</span>
+            <strong id="doneRounds" class="kpi-value tabular" dir="ltr">1</strong>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th data-text="colPlayer">Player</th>
+                <th class="num-col" data-text="colUsed">Used</th>
+                <th class="num-col" data-text="colTurns">Turns</th>
+                <th class="num-col" data-text="colAvg">Avg</th>
+              </tr>
+            </thead>
+            <tbody id="doneTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="done-actions">
+        <button id="replayBtn" type="button" class="primary-btn" data-text="playAgain">Play again</button>
+        <button id="backSetupBtn" type="button" class="secondary-btn" data-text="backToSetup">Back to setup</button>
+      </div>
+    </section>
   </main>
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+
+  <dialog id="statsDialog" aria-labelledby="statsTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="statsTitle" data-text="statsTitle">Stats &amp; players</h2>
+      <button id="statsClose" type="submit" class="icon-btn" aria-label="Close">×</button>
     </form>
+    <div class="stats-summary-bar">
+      <span data-text="totalTime">Total time</span>
+      <strong id="modalTotalTime" class="tabular" dir="ltr">00:00</strong>
+    </div>
+    <ul id="statsList" class="stats-list"></ul>
+    <div class="danger-row">
+      <button id="restartSessionBtn" type="button" class="secondary-btn" data-text="restart">Restart</button>
+      <button id="endSessionBtn" type="button" class="secondary-btn warn-btn" data-text="backToSetup">Back to setup</button>
+    </div>
+    <p id="confirmNote" class="confirm-note" hidden></p>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <button id="shareBtn" type="button" class="share-btn">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+      <span data-text="shareTool">Share this tool</span>
+    </button>
+    <p class="help-lead" data-text="helpIntro"></p>
+    <p class="help-keys" data-text="helpKeys"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -67,11 +225,12 @@
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=turn-timer&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=turn-timer&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
+
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>

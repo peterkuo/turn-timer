@@ -1,8 +1,7 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
 function canApplyUpdate() {
-  return count === 0;
+  return typeof isSafeToReload === 'function' ? isSafeToReload() : true;
 }
 
 const installedMode = navigator.standalone === true ||
@@ -49,7 +48,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       else {
         report('updated');
         // Only reload while the person who requested the update is still here.
-        if (document.visibilityState === 'visible' && document.querySelector('dialog').open &&
+        const helpDialog = document.getElementById('helpDialog');
+        if (document.visibilityState === 'visible' && helpDialog?.open &&
             canApplyUpdate()) location.reload();
       }
     } catch {

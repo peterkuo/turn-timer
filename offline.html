@@ -5,103 +5,1093 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="turn-timer — a simple offline counter for phones, tablets and desktops.">
+  <meta name="apple-mobile-web-app-title" content="Turn Timer">
+  <meta name="description" content="Turn Timer — an offline multi-player turn timer for 2–8 players, board games, debates, and meetings.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="turn-timer">
-  <meta property="og:description" content="turn-timer — a simple offline counter for phones, tablets and desktops.">
-  <title>turn-timer</title>
+  <meta property="og:title" content="Turn Timer">
+  <meta property="og:description" content="Turn Timer — an offline multi-player turn timer for 2–8 players, board games, debates, and meetings.">
+  <title>Turn Timer</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #2c382f;
+  --soft: #59635b;
+  --accent: #345747;
+  --accent-ink: #fffef9;
+  --line: #d9d8ce;
+  --control: #e8e6dc;
+  --alert: #a63228;
+  --active-color: #2f5d4b;
+  --active-soft: #e2ece7;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(22px, 4.5svh, 52px); }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 14px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:max(7.4rem,112px); max-width:none; white-space:nowrap }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { position:fixed; inset:auto auto calc(env(safe-area-inset-bottom,0px) + 18px) 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { opacity:1 }
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(14px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+.shell {
+  width: min(100%, 42rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.brand-group strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.meta-line {
+  font-size: 0.78rem;
+  color: var(--soft);
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: text;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--control);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+#language {
+  min-width: max(6.8rem, 108px);
+  max-width: 10.5rem;
+  font-size: 0.92rem;
+  padding: 8px;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.compact-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.ico {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.ico polygon, polygon.ico { fill: currentColor; stroke: none; }
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.play-view {
+  flex: 1;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.field-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+.hint-text {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--soft);
+}
+.mono-badge {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.pill-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+}
+[aria-pressed="true"] .ico-sound-off { display: none; }
+[aria-pressed="false"] .ico-sound-on { display: none; }
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.seg-btn {
+  background: transparent;
+  font-weight: 600;
+  font-size: 0.94rem;
+  border-radius: 9px;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preset-btn {
+  flex: 1 0 3.5rem;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.preset-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.stepper-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.step-btn {
+  min-height: 44px;
+  padding: 6px 4px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.sub-block {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.count-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.round-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.mono-count {
+  min-width: 2ch;
+  text-align: center;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.names-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 560px) {
+  .names-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.name-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.chip-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.name-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  font-size: 0.92rem;
+  color: var(--ink);
+  min-height: 42px;
+}
+.name-input:focus { outline: none; }
+.name-chip:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #3457472e;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 14px;
+}
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 46px;
+  font-weight: 600;
+  background: var(--control);
+  color: var(--ink);
+  border-radius: 12px;
+}
+.warn-btn {
+  background: #f3e3df;
+  color: #82261e;
+}
+
+/* Active Play View */
+.play-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--soft);
+}
+.meta-pill strong { color: var(--ink); }
+.play-meta .compact-icon { margin-inline-start: auto; }
+
+.tabular {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+.strip-chip {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 9px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--chip-color, var(--accent));
+  text-align: start;
+}
+.strip-chip.is-active {
+  background: var(--chip-soft, var(--active-soft));
+  border-color: var(--chip-color, var(--accent));
+  box-shadow: 0 0 0 1px var(--chip-color, var(--accent));
+}
+.strip-chip.is-done {
+  opacity: 0.48;
+  text-decoration: line-through;
+}
+.strip-chip.is-timeout:not(.is-done) {
+  border-color: var(--alert);
+}
+.strip-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.strip-time {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.strip-chip.is-active .strip-time { color: var(--ink); }
+.strip-chip.is-timeout .strip-time { color: var(--alert); }
+
+/* Giant tactile single-hand turn pad */
+.tap-pad {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.8vh, 18px);
+  width: 100%;
+  min-height: clamp(230px, 46vh, 420px);
+  padding: 20px 16px 26px;
+  border-radius: 22px;
+  background: var(--active-color);
+  color: #fffef9;
+  text-align: center;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tap-pad.is-final-ten {
+  background: var(--alert);
+}
+.tap-pad.is-time-up {
+  background: #84231b;
+}
+.tap-pad.is-paused {
+  opacity: 0.86;
+}
+.tap-pad:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.pad-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.pad-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #fffef9;
+  flex-shrink: 0;
+}
+.pad-name {
+  font-size: clamp(1.15rem, 3.6vmin, 1.65rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.pad-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ffffff26;
+  color: #fffef9;
+}
+
+.clock-digits {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: clamp(3.6rem, 19vmin, 8rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.pad-sub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.96rem;
+  opacity: 0.92;
+}
+.overtime-tag {
+  background: #fffef9;
+  color: #84231b;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.inc-tag {
+  background: #ffffff24;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.pad-hint {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+
+.progress-track {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 10px;
+  background: #0000002e;
+}
+.progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fffef9d9;
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+[dir="rtl"] .progress-fill {
+  transform-origin: right center;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 58px;
+  padding: 8px 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.action-btn .ico-play { display: none; }
+.action-btn.is-paused .ico-pause { display: none; }
+.action-btn.is-paused .ico-play { display: block; }
+.action-btn.is-paused {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* Done View */
+.done-heading {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.summary-kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.kpi {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kpi-label { font-size: 0.8rem; color: var(--soft); }
+.kpi-value { font-size: 1.35rem; }
+
+.table-wrap { overflow-x: auto; }
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.stats-table th, .stats-table td {
+  padding: 8px 6px;
+  border-top: 1px solid var(--line);
+  text-align: start;
+}
+.stats-table th {
+  border-top: 0;
+  font-size: 0.78rem;
+  color: var(--soft);
+  font-weight: 600;
+}
+.stats-table .num-col {
+  text-align: end;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.player-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.done-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Dialogs */
+dialog {
+  color: inherit;
+  width: min(92vw, 29rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 18px;
+}
+dialog::backdrop { background: #262d2952; }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.dialog-head h2 { margin: 0; font-size: 1.15rem; }
+dialog h3 { margin: 14px 0 4px; font-size: 0.96rem; }
+dialog p { margin: 4px 0 10px; font-size: 0.92rem; line-height: 1.5; }
+
+.stats-summary-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+.stats-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stats-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--chip-color, var(--accent));
+}
+.stats-item.is-done { opacity: 0.65; }
+.stats-item-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stats-item-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.stats-item-nums {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  color: var(--soft);
+}
+.stats-item-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.danger-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.confirm-note {
+  color: var(--alert);
+  font-weight: 600;
+  font-size: 0.84rem;
+  margin: 8px 0 0;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.help-lead { font-weight: 500; }
+.help-keys {
+  padding: 8px 10px;
+  background: var(--bg);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--control);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.94rem;
+}
+
+/* Version history */
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--soft); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--control);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  font-size: 0.9rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.94rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #00000033;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; }
+
+/* Mobile portrait & landscape refinements */
+@media (max-width: 420px) {
+  .brand-group strong { font-size: 1rem; }
+  .meta-line { font-size: 0.72rem; }
+  #language { min-width: 6.2rem; max-width: 7.8rem; font-size: 0.85rem; }
+  .stepper-row { gap: 4px; }
+  .action-btn { font-size: 0.78rem; padding: 6px 4px; }
+}
+@media (max-height: 500px) {
+  .shell { gap: 8px; }
+  .play-view { gap: 8px; }
+  .player-strip { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
+  .tap-pad {
+    min-height: 155px;
+    padding: 12px 14px 18px;
+    gap: 4px;
+  }
+  .clock-digits { font-size: clamp(2.8rem, 15vh, 4.6rem); }
+  .action-btn { min-height: 46px; flex-direction: row; gap: 6px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">turn-timer</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle">Turn Timer</strong>
+        <span class="meta-line" dir="ltr"><span id="version">v001 · Beta</span> · by TaiOne</span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <section id="setupView" class="view setup-view" aria-label="Setup">
+      <div class="card">
+        <div class="row-between">
+          <span class="field-label" data-text="modeLabel">Mode</span>
+          <button id="soundToggleSetup" type="button" class="pill-toggle" aria-pressed="true">
+            <svg class="ico ico-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>
+            <svg class="ico ico-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <span id="soundToggleSetupLabel" data-text="soundOn">Sound on</span>
+          </button>
+        </div>
+        <div class="segmented" role="group" aria-label="Timer mode">
+          <button id="modePoolBtn" type="button" class="seg-btn" aria-pressed="true" data-text="modePool">Time pool</button>
+          <button id="modeTurnBtn" type="button" class="seg-btn" aria-pressed="false" data-text="modeTurn">Per turn</button>
+        </div>
+        <p id="modeHint" class="hint-text" data-text="modePoolHint">Each player gets a personal clock with optional increment per turn.</p>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="field-label" data-text="timeLabel">Time</span>
+          <span id="timePreview" class="mono-badge" dir="ltr">05:00</span>
+        </div>
+        <div id="timePresets" class="preset-row"></div>
+        <div class="stepper-row">
+          <button id="timeMinusBig" type="button" class="step-btn" dir="ltr">−1m</button>
+          <button id="timeMinusSmall" type="button" class="step-btn" dir="ltr">−15s</button>
+          <button id="timePlusSmall" type="button" class="step-btn" dir="ltr">+15s</button>
+          <button id="timePlusBig" type="button" class="step-btn" dir="ltr">+1m</button>
+        </div>
+        <div id="incrementBlock" class="sub-block">
+          <div class="row-between">
+            <span class="field-label" data-text="incLabel">Increment</span>
+            <span id="incPreview" class="mono-badge" dir="ltr">+5s</span>
+          </div>
+          <div id="incPresets" class="preset-row"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="field-label" data-text="playersLabel">Players</span>
+          <div class="count-stepper">
+            <button id="playersMinus" type="button" class="round-btn" aria-label="Remove player">−</button>
+            <output id="playerCountOut" class="mono-count" dir="ltr">4</output>
+            <button id="playersPlus" type="button" class="round-btn" aria-label="Add player">+</button>
+          </div>
+        </div>
+        <div id="playerNamesGrid" class="names-grid"></div>
+      </div>
+
+      <button id="startBtn" type="button" class="primary-btn">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span data-text="start">Start timer</span>
+      </button>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <section id="playView" class="view play-view" aria-label="Active timer" hidden>
+      <div class="play-meta">
+        <span class="meta-pill"><span data-text="roundLabel">Round</span> <strong id="roundNum" class="tabular" dir="ltr">1</strong></span>
+        <span class="meta-pill"><span data-text="activeLabel">Active</span> <strong id="activeCountNum" class="tabular" dir="ltr">4/4</strong></span>
+        <button id="soundTogglePlay" type="button" class="icon-btn compact-icon" aria-pressed="true" aria-label="Sound">
+          <svg class="ico ico-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          <svg class="ico ico-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+      </div>
+
+      <div id="playerStrip" class="player-strip" role="list" aria-label="Players"></div>
+
+      <button id="nextBtn" type="button" class="tap-pad" aria-live="off">
+        <span class="pad-top">
+          <span id="activePlayerDot" class="pad-dot" aria-hidden="true"></span>
+          <span id="activePlayerName" class="pad-name">Player 1</span>
+          <span id="activeBadge" class="pad-badge" data-text="runningTag">Running</span>
+        </span>
+        <span id="clockDisplay" class="clock-digits" dir="ltr">05:00</span>
+        <span class="pad-sub" dir="ltr">
+          <span id="overtimeDisplay" class="overtime-tag" hidden>+00:00</span>
+          <span id="turnMetaDisplay" class="turn-meta">Turn 00:00</span>
+          <span id="incTag" class="inc-tag" hidden>+5s</span>
+        </span>
+        <span id="padHint" class="pad-hint" data-text="tapNext">Tap for next player</span>
+        <span class="progress-track" aria-hidden="true"><span id="progressFill" class="progress-fill"></span></span>
+      </button>
+
+      <div class="action-row">
+        <button id="pauseBtn" type="button" class="action-btn">
+          <svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span id="pauseBtnLabel" data-text="pause">Pause</span>
+        </button>
+        <button id="skipBtn" type="button" class="action-btn">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span data-text="markDone">Done / Skip</span>
+        </button>
+        <button id="statsBtn" type="button" class="action-btn" aria-haspopup="dialog">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg>
+          <span data-text="stats">Stats</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="doneView" class="view done-view" aria-label="Summary" hidden>
+      <div class="card">
+        <h2 class="done-heading" data-text="sessionDone">Session finished</h2>
+        <div class="summary-kpis">
+          <div class="kpi">
+            <span class="kpi-label" data-text="totalTime">Total time</span>
+            <strong id="doneTotalTime" class="kpi-value tabular" dir="ltr">00:00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="roundLabel">Round</span>
+            <strong id="doneRounds" class="kpi-value tabular" dir="ltr">1</strong>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th data-text="colPlayer">Player</th>
+                <th class="num-col" data-text="colUsed">Used</th>
+                <th class="num-col" data-text="colTurns">Turns</th>
+                <th class="num-col" data-text="colAvg">Avg</th>
+              </tr>
+            </thead>
+            <tbody id="doneTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="done-actions">
+        <button id="replayBtn" type="button" class="primary-btn" data-text="playAgain">Play again</button>
+        <button id="backSetupBtn" type="button" class="secondary-btn" data-text="backToSetup">Back to setup</button>
+      </div>
+    </section>
   </main>
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+
+  <dialog id="statsDialog" aria-labelledby="statsTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="statsTitle" data-text="statsTitle">Stats &amp; players</h2>
+      <button id="statsClose" type="submit" class="icon-btn" aria-label="Close">×</button>
     </form>
+    <div class="stats-summary-bar">
+      <span data-text="totalTime">Total time</span>
+      <strong id="modalTotalTime" class="tabular" dir="ltr">00:00</strong>
+    </div>
+    <ul id="statsList" class="stats-list"></ul>
+    <div class="danger-row">
+      <button id="restartSessionBtn" type="button" class="secondary-btn" data-text="restart">Restart</button>
+      <button id="endSessionBtn" type="button" class="secondary-btn warn-btn" data-text="backToSetup">Back to setup</button>
+    </div>
+    <p id="confirmNote" class="confirm-note" hidden></p>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <button id="shareBtn" type="button" class="share-btn">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+      <span data-text="shareTool">Share this tool</span>
+    </button>
+    <p class="help-lead" data-text="helpIntro"></p>
+    <p class="help-keys" data-text="helpKeys"></p>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=turn-timer&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=turn-timer&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
@@ -126,6 +1116,7 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
+
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
 const RELEASE = 'v001';
@@ -136,6 +1127,8 @@ const RELEASE = 'v001';
 const messages = {
   "en": {
     "name": "English",
+    "appTitle": "Turn Timer",
+    "appDesc": "Turn Timer — an offline multi-player turn timer for 2–8 players, board games, debates, and meetings.",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -163,10 +1156,60 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "modeLabel": "Mode",
+    "modePool": "Time pool",
+    "modeTurn": "Per turn",
+    "modePoolHint": "Each player has a total clock with optional increment per turn.",
+    "modeTurnHint": "Clock resets every turn while tracking total speaking time.",
+    "soundOn": "Sound on",
+    "soundOff": "Muted",
+    "timeLabel": "Time",
+    "incLabel": "Increment",
+    "playersLabel": "Players",
+    "addPlayer": "Add player",
+    "removePlayer": "Remove player",
+    "playerDefault": "Player {n}",
+    "start": "Start timer",
+    "roundLabel": "Round",
+    "activeLabel": "Active",
+    "runningTag": "Running",
+    "pausedTag": "Paused",
+    "finalTenTag": "Last 10s",
+    "timeUpTag": "Time's up",
+    "doneTag": "Done",
+    "tapNext": "Tap for next player",
+    "tapResume": "Tap to resume",
+    "turnElapsed": "Turn {t}",
+    "pause": "Pause",
+    "resume": "Resume",
+    "markDone": "Done / Skip",
+    "stats": "Stats",
+    "sessionDone": "Session finished",
+    "totalTime": "Total time",
+    "colPlayer": "Player",
+    "colUsed": "Used",
+    "colTurns": "Turns",
+    "colAvg": "Avg",
+    "playAgain": "Play again",
+    "backToSetup": "Back to setup",
+    "statsTitle": "Stats & players",
+    "restart": "Restart",
+    "confirmRestart": "Confirm restart",
+    "confirmExit": "Confirm exit",
+    "confirmHint": "Tap again to confirm. Current times will reset.",
+    "restorePlayer": "Restore",
+    "finishPlayer": "Done",
+    "shareTool": "Share this tool",
+    "linkCopied": "Link copied",
+    "copyFailed": "Could not copy link",
+    "helpIntro": "Track turns for 2–8 players on one shared device. Works offline with zero uploads. Settings stay on this device.",
+    "helpKeys": "Shortcuts: Space = next player (or resume), P = pause / resume."
   },
   "zh-TW": {
     "name": "繁體中文",
+    "appTitle": "輪流計時器",
+    "appDesc": "輪流計時器 — 離線支援 2–8 人的桌遊、辯論與會議輪流計時工具。",
     "pastTitle": "歷史版本",
     "pastCurrent": "目前版本",
     "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
@@ -194,10 +1237,60 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "modeLabel": "模式",
+    "modePool": "每人總時間",
+    "modeTurn": "單回合倒數",
+    "modePoolHint": "每人擁有獨立時間池，可選每回合結束加秒。",
+    "modeTurnHint": "每換人自動重置倒數，同時累計總耗時。",
+    "soundOn": "音效開啟",
+    "soundOff": "已靜音",
+    "timeLabel": "時間",
+    "incLabel": "每回合加秒",
+    "playersLabel": "人數",
+    "addPlayer": "增加玩家",
+    "removePlayer": "減少玩家",
+    "playerDefault": "玩家 {n}",
+    "start": "開始計時",
+    "roundLabel": "回合",
+    "activeLabel": "進行中",
+    "runningTag": "計時中",
+    "pausedTag": "已暫停",
+    "finalTenTag": "最後 10 秒",
+    "timeUpTag": "時間到",
+    "doneTag": "已結束",
+    "tapNext": "點按切換下一位",
+    "tapResume": "點按繼續計時",
+    "turnElapsed": "本回合 {t}",
+    "pause": "暫停",
+    "resume": "繼續",
+    "markDone": "略過／結束",
+    "stats": "統計",
+    "sessionDone": "計時已結束",
+    "totalTime": "總耗時",
+    "colPlayer": "玩家",
+    "colUsed": "耗時",
+    "colTurns": "次數",
+    "colAvg": "平均",
+    "playAgain": "再來一場",
+    "backToSetup": "返回設定",
+    "statsTitle": "耗時統計與玩家",
+    "restart": "重新開始",
+    "confirmRestart": "確定重開",
+    "confirmExit": "確定返回",
+    "confirmHint": "再按一次確認，目前進度將重置。",
+    "restorePlayer": "恢復",
+    "finishPlayer": "結束",
+    "shareTool": "分享這個工具",
+    "linkCopied": "已複製連結",
+    "copyFailed": "無法複製連結",
+    "helpIntro": "共用一台裝置即可管理 2–8 人輪流計時，適合桌遊、辯論與會議。100% 本機離線、零上傳。",
+    "helpKeys": "快捷鍵：空白鍵＝切換下一位（或繼續），P＝暫停／繼續。"
   },
   "zh-CN": {
     "name": "简体中文",
+    "appTitle": "轮流计时器",
+    "appDesc": "轮流计时器 — 离线支持 2–8 人的桌游、辩论与会议轮流计时工具。",
     "pastTitle": "历史版本",
     "pastCurrent": "当前版本",
     "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
@@ -225,10 +1318,60 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "modeLabel": "模式",
+    "modePool": "每人总时间",
+    "modeTurn": "单回合倒计时",
+    "modePoolHint": "每人拥有独立时间池，可选每回合结束加秒。",
+    "modeTurnHint": "每换人自动重置倒计时，同时累计总耗时。",
+    "soundOn": "声音开启",
+    "soundOff": "已静音",
+    "timeLabel": "时间",
+    "incLabel": "每回合加秒",
+    "playersLabel": "人数",
+    "addPlayer": "增加玩家",
+    "removePlayer": "减少玩家",
+    "playerDefault": "玩家 {n}",
+    "start": "开始计时",
+    "roundLabel": "回合",
+    "activeLabel": "进行中",
+    "runningTag": "计时中",
+    "pausedTag": "已暂停",
+    "finalTenTag": "最后 10 秒",
+    "timeUpTag": "时间到",
+    "doneTag": "已结束",
+    "tapNext": "点击切换下一位",
+    "tapResume": "点击继续计时",
+    "turnElapsed": "本回合 {t}",
+    "pause": "暂停",
+    "resume": "继续",
+    "markDone": "跳过／结束",
+    "stats": "统计",
+    "sessionDone": "计时已结束",
+    "totalTime": "总耗时",
+    "colPlayer": "玩家",
+    "colUsed": "耗时",
+    "colTurns": "次数",
+    "colAvg": "平均",
+    "playAgain": "再来一局",
+    "backToSetup": "返回设置",
+    "statsTitle": "耗时统计与玩家",
+    "restart": "重新开始",
+    "confirmRestart": "确认重开",
+    "confirmExit": "确认返回",
+    "confirmHint": "再按一次确认，当前进度将重置。",
+    "restorePlayer": "恢复",
+    "finishPlayer": "结束",
+    "shareTool": "分享此工具",
+    "linkCopied": "已复制链接",
+    "copyFailed": "无法复制链接",
+    "helpIntro": "共用一台设备即可管理 2–8 人轮流计时，适合桌游、辩论与会议。纯本机离线、零上传。",
+    "helpKeys": "快捷键：空格键＝切换下一位（或继续），P＝暂停／继续。"
   },
   "ja": {
     "name": "日本語",
+    "appTitle": "順番タイマー",
+    "appDesc": "順番タイマー — 2〜8 人のボードゲーム、討論、会議向けのオフライン順番タイマー。",
     "pastTitle": "バージョン履歴",
     "pastCurrent": "現在のバージョン",
     "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
@@ -256,10 +1399,60 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "modeLabel": "モード",
+    "modePool": "持ち時間制",
+    "modeTurn": "手番ごと",
+    "modePoolHint": "各自の持ち時間から消費。手番ごとの加算も設定できます。",
+    "modeTurnHint": "手番ごとにリセットし、合計時間も記録します。",
+    "soundOn": "音声オン",
+    "soundOff": "消音",
+    "timeLabel": "時間",
+    "incLabel": "加算秒",
+    "playersLabel": "人数",
+    "addPlayer": "参加者を追加",
+    "removePlayer": "参加者を減らす",
+    "playerDefault": "参加者 {n}",
+    "start": "開始",
+    "roundLabel": "ラウンド",
+    "activeLabel": "進行中",
+    "runningTag": "計測中",
+    "pausedTag": "一時停止",
+    "finalTenTag": "残り10秒",
+    "timeUpTag": "時間切れ",
+    "doneTag": "終了",
+    "tapNext": "タップで次の人へ",
+    "tapResume": "タップで再開",
+    "turnElapsed": "手番 {t}",
+    "pause": "一時停止",
+    "resume": "再開",
+    "markDone": "終了／スキップ",
+    "stats": "統計",
+    "sessionDone": "終了しました",
+    "totalTime": "合計時間",
+    "colPlayer": "参加者",
+    "colUsed": "使用時間",
+    "colTurns": "回数",
+    "colAvg": "平均",
+    "playAgain": "もう一度",
+    "backToSetup": "設定へ戻る",
+    "statsTitle": "統計と参加者",
+    "restart": "やり直す",
+    "confirmRestart": "やり直し確認",
+    "confirmExit": "終了確認",
+    "confirmHint": "もう一度押すとリセットされます。",
+    "restorePlayer": "復帰",
+    "finishPlayer": "終了",
+    "shareTool": "このツールを共有",
+    "linkCopied": "リンクをコピーしました",
+    "copyFailed": "コピーできませんでした",
+    "helpIntro": "1台の端末で2〜8人の順番を管理。ボードゲーム・討論・会議向け。オフライン対応。",
+    "helpKeys": "ショートカット: Space = 次へ（または再開）、P = 一時停止／再開。"
   },
   "ko": {
     "name": "한국어",
+    "appTitle": "차례 타이머",
+    "appDesc": "차례 타이머 — 2–8인 보드게임, 토론, 회의를 위한 오프라인 차례 타이머.",
     "pastTitle": "버전 기록",
     "pastCurrent": "현재 버전",
     "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
@@ -287,10 +1480,60 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "modeLabel": "모드",
+    "modePool": "개인 총시간",
+    "modeTurn": "차례당 고정",
+    "modePoolHint": "각자 총시간을 사용하며 차례당 추가 초를 설정할 수 있습니다.",
+    "modeTurnHint": "매 차례 초기화되며 총 사용 시간을 기록합니다.",
+    "soundOn": "소리 켜짐",
+    "soundOff": "음소거",
+    "timeLabel": "시간",
+    "incLabel": "추가 시간",
+    "playersLabel": "인원",
+    "addPlayer": "참가자 추가",
+    "removePlayer": "참가자 제거",
+    "playerDefault": "참가자 {n}",
+    "start": "시작",
+    "roundLabel": "라운드",
+    "activeLabel": "진행 중",
+    "runningTag": "진행 중",
+    "pausedTag": "일시정지",
+    "finalTenTag": "마지막 10초",
+    "timeUpTag": "시간 종료",
+    "doneTag": "완료",
+    "tapNext": "탭하여 다음 사람으로",
+    "tapResume": "탭하여 계속",
+    "turnElapsed": "이번 차례 {t}",
+    "pause": "일시정지",
+    "resume": "계속",
+    "markDone": "완료/건너뛰기",
+    "stats": "통계",
+    "sessionDone": "세션 종료",
+    "totalTime": "총 시간",
+    "colPlayer": "참가자",
+    "colUsed": "사용",
+    "colTurns": "차례",
+    "colAvg": "평균",
+    "playAgain": "다시 시작",
+    "backToSetup": "설정으로",
+    "statsTitle": "통계 및 참가자",
+    "restart": "재시작",
+    "confirmRestart": "재시작 확인",
+    "confirmExit": "종료 확인",
+    "confirmHint": "한 번 더 누르면 현재 기록이 초기화됩니다.",
+    "restorePlayer": "복귀",
+    "finishPlayer": "완료",
+    "shareTool": "이 도구 공유",
+    "linkCopied": "링크 복사됨",
+    "copyFailed": "링크 복사 실패",
+    "helpIntro": "기기 하나로 2–8명 차례를 관리하세요. 오프라인 작동, 데이터 전송 없음.",
+    "helpKeys": "단축키: Space = 다음(또는 계속), P = 일시정지/계속."
   },
   "es": {
     "name": "Español",
+    "appTitle": "Temporizador de turnos",
+    "appDesc": "Temporizador de turnos sin conexión para 2–8 personas en juegos de mesa, debates y reuniones.",
     "pastTitle": "Historial de versiones",
     "pastCurrent": "Versión actual",
     "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
@@ -318,10 +1561,60 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "modeLabel": "Modo",
+    "modePool": "Tiempo total",
+    "modeTurn": "Por turno",
+    "modePoolHint": "Cada persona tiene su reloj con incremento opcional.",
+    "modeTurnHint": "Se reinicia en cada turno y suma el tiempo total.",
+    "soundOn": "Sonido",
+    "soundOff": "Silencio",
+    "timeLabel": "Tiempo",
+    "incLabel": "Incremento",
+    "playersLabel": "Personas",
+    "addPlayer": "Añadir jugador",
+    "removePlayer": "Quitar jugador",
+    "playerDefault": "Jugador {n}",
+    "start": "Iniciar",
+    "roundLabel": "Ronda",
+    "activeLabel": "Activos",
+    "runningTag": "En marcha",
+    "pausedTag": "En pausa",
+    "finalTenTag": "Últimos 10s",
+    "timeUpTag": "Tiempo",
+    "doneTag": "Listo",
+    "tapNext": "Toca para el siguiente",
+    "tapResume": "Toca para continuar",
+    "turnElapsed": "Turno {t}",
+    "pause": "Pausa",
+    "resume": "Seguir",
+    "markDone": "Listo / Saltar",
+    "stats": "Datos",
+    "sessionDone": "Sesión terminada",
+    "totalTime": "Tiempo total",
+    "colPlayer": "Jugador",
+    "colUsed": "Usado",
+    "colTurns": "Turnos",
+    "colAvg": "Media",
+    "playAgain": "Otra vez",
+    "backToSetup": "Ajustes",
+    "statsTitle": "Estadísticas",
+    "restart": "Reiniciar",
+    "confirmRestart": "Confirmar",
+    "confirmExit": "Salir",
+    "confirmHint": "Pulsa otra vez para confirmar y reiniciar.",
+    "restorePlayer": "Volver",
+    "finishPlayer": "Listo",
+    "shareTool": "Compartir herramienta",
+    "linkCopied": "Enlace copiado",
+    "copyFailed": "No se pudo copiar",
+    "helpIntro": "Controla turnos para 2–8 personas en un solo dispositivo. Funciona sin conexión.",
+    "helpKeys": "Atajos: Espacio = siguiente (o seguir), P = pausa / seguir."
   },
   "pt": {
     "name": "Português",
+    "appTitle": "Cronômetro de turnos",
+    "appDesc": "Cronômetro de turnos offline para 2–8 pessoas em jogos, debates e reuniões.",
     "pastTitle": "Histórico de versões",
     "pastCurrent": "Versão atual",
     "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
@@ -349,10 +1642,60 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "modeLabel": "Modo",
+    "modePool": "Tempo total",
+    "modeTurn": "Por turno",
+    "modePoolHint": "Cada pessoa tem seu banco de tempo com acréscimo opcional.",
+    "modeTurnHint": "Reinicia a cada turno e soma o tempo usado.",
+    "soundOn": "Som ativo",
+    "soundOff": "Mudo",
+    "timeLabel": "Tempo",
+    "incLabel": "Acréscimo",
+    "playersLabel": "Pessoas",
+    "addPlayer": "Adicionar",
+    "removePlayer": "Remover",
+    "playerDefault": "Pessoa {n}",
+    "start": "Iniciar",
+    "roundLabel": "Rodada",
+    "activeLabel": "Ativos",
+    "runningTag": "Rodando",
+    "pausedTag": "Pausado",
+    "finalTenTag": "10s finais",
+    "timeUpTag": "Esgotado",
+    "doneTag": "Fim",
+    "tapNext": "Toque para o próximo",
+    "tapResume": "Toque para retomar",
+    "turnElapsed": "Turno {t}",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "markDone": "Concluir",
+    "stats": "Dados",
+    "sessionDone": "Sessão concluída",
+    "totalTime": "Tempo total",
+    "colPlayer": "Pessoa",
+    "colUsed": "Usado",
+    "colTurns": "Turnos",
+    "colAvg": "Média",
+    "playAgain": "De novo",
+    "backToSetup": "Ajustes",
+    "statsTitle": "Estatísticas",
+    "restart": "Reiniciar",
+    "confirmRestart": "Confirmar",
+    "confirmExit": "Sair",
+    "confirmHint": "Toque novamente para confirmar.",
+    "restorePlayer": "Ativar",
+    "finishPlayer": "Fim",
+    "shareTool": "Compartilhar",
+    "linkCopied": "Link copiado",
+    "copyFailed": "Erro ao copiar",
+    "helpIntro": "Controle turnos de 2–8 pessoas em um aparelho. Funciona offline e sem envios.",
+    "helpKeys": "Atalhos: Espaço = próximo (ou retomar), P = pausar."
   },
   "fr": {
     "name": "Français",
+    "appTitle": "Minuteur de tours",
+    "appDesc": "Minuteur de tours hors ligne pour 2 à 8 joueurs, débats et réunions.",
     "pastTitle": "Historique des versions",
     "pastCurrent": "Version actuelle",
     "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
@@ -380,10 +1723,60 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "modeLabel": "Mode",
+    "modePool": "Temps global",
+    "modeTurn": "Par tour",
+    "modePoolHint": "Chaque joueur a sa réserve avec bonus optionnel.",
+    "modeTurnHint": "Remise à zéro à chaque tour et cumul du temps.",
+    "soundOn": "Son actif",
+    "soundOff": "Muet",
+    "timeLabel": "Durée",
+    "incLabel": "Incrément",
+    "playersLabel": "Joueurs",
+    "addPlayer": "Ajouter",
+    "removePlayer": "Retirer",
+    "playerDefault": "Joueur {n}",
+    "start": "Démarrer",
+    "roundLabel": "Manche",
+    "activeLabel": "Actifs",
+    "runningTag": "En cours",
+    "pausedTag": "En pause",
+    "finalTenTag": "10 s",
+    "timeUpTag": "Temps écoulé",
+    "doneTag": "Fini",
+    "tapNext": "Toucher : suivant",
+    "tapResume": "Toucher : reprendre",
+    "turnElapsed": "Tour {t}",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "markDone": "Passer",
+    "stats": "Bilan",
+    "sessionDone": "Session terminée",
+    "totalTime": "Total",
+    "colPlayer": "Joueur",
+    "colUsed": "Utilisé",
+    "colTurns": "Tours",
+    "colAvg": "Moy.",
+    "playAgain": "Rejouer",
+    "backToSetup": "Réglages",
+    "statsTitle": "Bilan et joueurs",
+    "restart": "Recommencer",
+    "confirmRestart": "Confirmer",
+    "confirmExit": "Quitter",
+    "confirmHint": "Appuyez encore pour confirmer.",
+    "restorePlayer": "Activer",
+    "finishPlayer": "Fini",
+    "shareTool": "Partager l’outil",
+    "linkCopied": "Lien copié",
+    "copyFailed": "Copie impossible",
+    "helpIntro": "Gérez les tours de 2 à 8 personnes sur un appareil. Hors ligne, sans envoi.",
+    "helpKeys": "Raccourcis : Espace = suivant (ou reprendre), P = pause."
   },
   "de": {
     "name": "Deutsch",
+    "appTitle": "Runden-Timer",
+    "appDesc": "Offline-Timer für 2–8 Personen bei Spielen, Debatten und Besprechungen.",
     "pastTitle": "Versionsverlauf",
     "pastCurrent": "Aktuelle Version",
     "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
@@ -411,10 +1804,60 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "modeLabel": "Modus",
+    "modePool": "Zeitkonto",
+    "modeTurn": "Pro Zug",
+    "modePoolHint": "Eigenes Zeitkonto je Person mit optionaler Zugabe.",
+    "modeTurnHint": "Startet jeden Zug neu und zählt die Gesamtzeit.",
+    "soundOn": "Ton an",
+    "soundOff": "Stumm",
+    "timeLabel": "Zeit",
+    "incLabel": "Zugabe",
+    "playersLabel": "Personen",
+    "addPlayer": "Hinzufügen",
+    "removePlayer": "Entfernen",
+    "playerDefault": "Person {n}",
+    "start": "Starten",
+    "roundLabel": "Runde",
+    "activeLabel": "Aktiv",
+    "runningTag": "Läuft",
+    "pausedTag": "Pause",
+    "finalTenTag": "Letzte 10s",
+    "timeUpTag": "Zeit um",
+    "doneTag": "Fertig",
+    "tapNext": "Tippen: nächste Person",
+    "tapResume": "Tippen: fortsetzen",
+    "turnElapsed": "Zug {t}",
+    "pause": "Pause",
+    "resume": "Weiter",
+    "markDone": "Fertig",
+    "stats": "Statistik",
+    "sessionDone": "Runde beendet",
+    "totalTime": "Gesamtzeit",
+    "colPlayer": "Person",
+    "colUsed": "Genutzt",
+    "colTurns": "Züge",
+    "colAvg": "Schnitt",
+    "playAgain": "Nochmal",
+    "backToSetup": "Setup",
+    "statsTitle": "Statistik & Personen",
+    "restart": "Neustart",
+    "confirmRestart": "Bestätigen",
+    "confirmExit": "Beenden",
+    "confirmHint": "Erneut tippen zum Zurücksetzen.",
+    "restorePlayer": "Aktiv",
+    "finishPlayer": "Fertig",
+    "shareTool": "Teilen",
+    "linkCopied": "Link kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "helpIntro": "Timer für 2–8 Personen auf einem Gerät. Offline, ohne Upload.",
+    "helpKeys": "Tasten: Leertaste = weiter, P = Pause / Weiter."
   },
   "it": {
     "name": "Italiano",
+    "appTitle": "Timer a turni",
+    "appDesc": "Timer a turni offline per 2–8 persone in giochi, dibattiti e riunioni.",
     "pastTitle": "Cronologia versioni",
     "pastCurrent": "Versione attuale",
     "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
@@ -442,10 +1885,60 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "modeLabel": "Modalità",
+    "modePool": "Tempo totale",
+    "modeTurn": "Per turno",
+    "modePoolHint": "Ogni persona ha il suo tempo con incremento opzionale.",
+    "modeTurnHint": "Si azzera a ogni turno sommando il tempo usato.",
+    "soundOn": "Audio on",
+    "soundOff": "Muto",
+    "timeLabel": "Tempo",
+    "incLabel": "Incremento",
+    "playersLabel": "Persone",
+    "addPlayer": "Aggiungi",
+    "removePlayer": "Rimuovi",
+    "playerDefault": "Giocatore {n}",
+    "start": "Avvia",
+    "roundLabel": "Giro",
+    "activeLabel": "Attivi",
+    "runningTag": "Attivo",
+    "pausedTag": "Pausa",
+    "finalTenTag": "Ultimi 10s",
+    "timeUpTag": "Scaduto",
+    "doneTag": "Fine",
+    "tapNext": "Tocca per il prossimo",
+    "tapResume": "Tocca per riprendere",
+    "turnElapsed": "Turno {t}",
+    "pause": "Pausa",
+    "resume": "Riprendi",
+    "markDone": "Fine / Salta",
+    "stats": "Dati",
+    "sessionDone": "Sessione conclusa",
+    "totalTime": "Totale",
+    "colPlayer": "Nome",
+    "colUsed": "Usato",
+    "colTurns": "Turni",
+    "colAvg": "Media",
+    "playAgain": "Ancora",
+    "backToSetup": "Imposta",
+    "statsTitle": "Statistiche",
+    "restart": "Riavvia",
+    "confirmRestart": "Conferma",
+    "confirmExit": "Esci",
+    "confirmHint": "Tocca ancora per confermare.",
+    "restorePlayer": "Attiva",
+    "finishPlayer": "Fine",
+    "shareTool": "Condividi",
+    "linkCopied": "Link copiato",
+    "copyFailed": "Copia non riuscita",
+    "helpIntro": "Turni per 2–8 persone su un solo dispositivo. Offline, senza caricamenti.",
+    "helpKeys": "Tasti: Spazio = prossimo (o riprendi), P = pausa."
   },
   "ru": {
     "name": "Русский",
+    "appTitle": "Таймер ходов",
+    "appDesc": "Офлайн-таймер ходов для 2–8 участников: игры, дебаты и встречи.",
     "pastTitle": "История версий",
     "pastCurrent": "Текущая версия",
     "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
@@ -473,10 +1966,60 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "modeLabel": "Режим",
+    "modePool": "Общий банк",
+    "modeTurn": "На ход",
+    "modePoolHint": "Личный запас времени с добавкой за ход.",
+    "modeTurnHint": "Сброс на каждом ходе и учёт общего времени.",
+    "soundOn": "Звук вкл",
+    "soundOff": "Без звука",
+    "timeLabel": "Время",
+    "incLabel": "Добавка",
+    "playersLabel": "Игроки",
+    "addPlayer": "Добавить",
+    "removePlayer": "Убрать",
+    "playerDefault": "Игрок {n}",
+    "start": "Старт",
+    "roundLabel": "Раунд",
+    "activeLabel": "В игре",
+    "runningTag": "Идёт",
+    "pausedTag": "Пауза",
+    "finalTenTag": "10 сек",
+    "timeUpTag": "Время вышло",
+    "doneTag": "Готово",
+    "tapNext": "Нажмите: следующий",
+    "tapResume": "Нажмите: продолжить",
+    "turnElapsed": "Ход {t}",
+    "pause": "Пауза",
+    "resume": "Дальше",
+    "markDone": "Готово",
+    "stats": "Итоги",
+    "sessionDone": "Сессия завершена",
+    "totalTime": "Всего",
+    "colPlayer": "Игрок",
+    "colUsed": "Время",
+    "colTurns": "Ходов",
+    "colAvg": "Сред.",
+    "playAgain": "Ещё раз",
+    "backToSetup": "Настройки",
+    "statsTitle": "Статистика",
+    "restart": "Сначала",
+    "confirmRestart": "Подтвердить",
+    "confirmExit": "Выйти",
+    "confirmHint": "Нажмите ещё раз для сброса.",
+    "restorePlayer": "Вернуть",
+    "finishPlayer": "Готово",
+    "shareTool": "Поделиться",
+    "linkCopied": "Ссылка скопирована",
+    "copyFailed": "Ошибка копирования",
+    "helpIntro": "Таймер для 2–8 человек на одном устройстве. Офлайн, без загрузок.",
+    "helpKeys": "Клавиши: Пробел = дальше, P = пауза."
   },
   "tr": {
     "name": "Türkçe",
+    "appTitle": "Sıra Zamanlayıcı",
+    "appDesc": "2–8 kişi için çevrimdışı masa oyunu, münazara ve toplantı sıra zamanlayıcısı.",
     "pastTitle": "Sürüm geçmişi",
     "pastCurrent": "Geçerli sürüm",
     "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
@@ -504,10 +2047,60 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "modeLabel": "Mod",
+    "modePool": "Toplam süre",
+    "modeTurn": "Tur başına",
+    "modePoolHint": "Her oyuncunun ek süreli kişisel zaman havuzu.",
+    "modeTurnHint": "Her tur sıfırlanır ve toplam süreyi kaydeder.",
+    "soundOn": "Ses açık",
+    "soundOff": "Sessiz",
+    "timeLabel": "Süre",
+    "incLabel": "Ek süre",
+    "playersLabel": "Kişi",
+    "addPlayer": "Ekle",
+    "removePlayer": "Çıkar",
+    "playerDefault": "Oyuncu {n}",
+    "start": "Başlat",
+    "roundLabel": "Tur",
+    "activeLabel": "Aktif",
+    "runningTag": "Çalışıyor",
+    "pausedTag": "Durakladı",
+    "finalTenTag": "Son 10s",
+    "timeUpTag": "Süre doldu",
+    "doneTag": "Bitti",
+    "tapNext": "Sonraki için dokun",
+    "tapResume": "Devam için dokun",
+    "turnElapsed": "Tur {t}",
+    "pause": "Duraklat",
+    "resume": "Devam",
+    "markDone": "Bitir / Atla",
+    "stats": "İstatistik",
+    "sessionDone": "Tamamlandı",
+    "totalTime": "Toplam",
+    "colPlayer": "Kişi",
+    "colUsed": "Süre",
+    "colTurns": "Tur",
+    "colAvg": "Ort.",
+    "playAgain": "Tekrar",
+    "backToSetup": "Ayarlar",
+    "statsTitle": "İstatistikler",
+    "restart": "Yeniden",
+    "confirmRestart": "Onayla",
+    "confirmExit": "Çık",
+    "confirmHint": "Sıfırlamak için tekrar dokunun.",
+    "restorePlayer": "Geri al",
+    "finishPlayer": "Bitti",
+    "shareTool": "Paylaş",
+    "linkCopied": "Bağlantı kopyalandı",
+    "copyFailed": "Kopyalanamadı",
+    "helpIntro": "Tek cihazda 2–8 kişi için sıra takibi. Çevrimdışı, yükleme yok.",
+    "helpKeys": "Kısayol: Boşluk = sonraki, P = duraklat."
   },
   "ar": {
     "name": "العربية",
+    "appTitle": "مؤقت الأدوار",
+    "appDesc": "مؤقت أدوار دون اتصال لـ 2–8 أشخاص للألعاب والنقاشات والاجتماعات.",
     "pastTitle": "سجل الإصدارات",
     "pastCurrent": "الإصدار الحالي",
     "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
@@ -535,10 +2128,60 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "modeLabel": "الوضع",
+    "modePool": "رصيد وقت",
+    "modeTurn": "لكل دور",
+    "modePoolHint": "رصيد شخصي لكل لاعب مع زيادة اختيارية.",
+    "modeTurnHint": "يُعاد ضبط الوقت كل دور مع حساب المجموع.",
+    "soundOn": "الصوت مفعل",
+    "soundOff": "مكتوم",
+    "timeLabel": "الوقت",
+    "incLabel": "زيادة",
+    "playersLabel": "الأشخاص",
+    "addPlayer": "إضافة",
+    "removePlayer": "إزالة",
+    "playerDefault": "لاعب {n}",
+    "start": "بدء",
+    "roundLabel": "جولة",
+    "activeLabel": "نشط",
+    "runningTag": "يعمل",
+    "pausedTag": "متوقف",
+    "finalTenTag": "آخر 10ث",
+    "timeUpTag": "انتهى الوقت",
+    "doneTag": "منتهٍ",
+    "tapNext": "المس للانتقال للتالي",
+    "tapResume": "المس للمتابعة",
+    "turnElapsed": "الدور {t}",
+    "pause": "إيقاف",
+    "resume": "متابعة",
+    "markDone": "إنهاء/تخطي",
+    "stats": "إحصاءات",
+    "sessionDone": "انتهت الجلسة",
+    "totalTime": "الإجمالي",
+    "colPlayer": "اللاعب",
+    "colUsed": "المستغرق",
+    "colTurns": "الأدوار",
+    "colAvg": "المتوسط",
+    "playAgain": "إعادة",
+    "backToSetup": "الإعدادات",
+    "statsTitle": "الإحصاءات والأشخاص",
+    "restart": "إعادة بدء",
+    "confirmRestart": "تأكيد",
+    "confirmExit": "خروج",
+    "confirmHint": "اضغط مرة أخرى للتأكيد.",
+    "restorePlayer": "إرجاع",
+    "finishPlayer": "إنهاء",
+    "shareTool": "مشاركة الأداة",
+    "linkCopied": "تم نسخ الرابط",
+    "copyFailed": "تعذر النسخ",
+    "helpIntro": "إدارة أدوار 2–8 أشخاص على جهاز واحد. يعمل دون اتصال.",
+    "helpKeys": "اختصارات: مسافة = التالي، P = إيقاف/متابعة."
   },
   "hi": {
     "name": "हिन्दी",
+    "appTitle": "बारी टाइमर",
+    "appDesc": "बोर्ड गेम, बहस और मीटिंग के लिए 2–8 लोगों का ऑफ़लाइन बारी टाइमर।",
     "pastTitle": "संस्करण इतिहास",
     "pastCurrent": "मौजूदा संस्करण",
     "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
@@ -566,10 +2209,60 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "modeLabel": "मोड",
+    "modePool": "कुल समय",
+    "modeTurn": "प्रति बारी",
+    "modePoolHint": "हर खिलाड़ी का निजी समय और वैकल्पिक बढ़त।",
+    "modeTurnHint": "हर बारी पर रीसेट और कुल समय का हिसाब।",
+    "soundOn": "ध्वनि चालू",
+    "soundOff": "मूक",
+    "timeLabel": "समय",
+    "incLabel": "बढ़त",
+    "playersLabel": "लोग",
+    "addPlayer": "जोड़ें",
+    "removePlayer": "हटाएँ",
+    "playerDefault": "खिलाड़ी {n}",
+    "start": "शुरू करें",
+    "roundLabel": "राउंड",
+    "activeLabel": "सक्रिय",
+    "runningTag": "चालू",
+    "pausedTag": "रुका",
+    "finalTenTag": "अंतिम 10s",
+    "timeUpTag": "समय समाप्त",
+    "doneTag": "पूरा",
+    "tapNext": "अगले के लिए टैप करें",
+    "tapResume": "जारी रखने को टैप करें",
+    "turnElapsed": "बारी {t}",
+    "pause": "रोकें",
+    "resume": "जारी",
+    "markDone": "पूर्ण/छोड़ें",
+    "stats": "आँकड़े",
+    "sessionDone": "सत्र समाप्त",
+    "totalTime": "कुल समय",
+    "colPlayer": "खिलाड़ी",
+    "colUsed": "समय",
+    "colTurns": "बारी",
+    "colAvg": "औसत",
+    "playAgain": "फिर से",
+    "backToSetup": "सेटिंग",
+    "statsTitle": "आँकड़े और लोग",
+    "restart": "रीस्टार्ट",
+    "confirmRestart": "पुष्टि करें",
+    "confirmExit": "बाहर",
+    "confirmHint": "रीसेट करने के लिए फिर टैप करें।",
+    "restorePlayer": "वापस",
+    "finishPlayer": "पूर्ण",
+    "shareTool": "शेयर करें",
+    "linkCopied": "लिंक कॉपी हुआ",
+    "copyFailed": "कॉपी नहीं हुआ",
+    "helpIntro": "एक डिवाइस पर 2–8 लोगों की बारी ट्रैक करें। पूरी तरह ऑफ़लाइन।",
+    "helpKeys": "कुंजियाँ: Space = अगला, P = रोकें/जारी।"
   },
   "bn": {
     "name": "বাংলা",
+    "appTitle": "পালা টাইমার",
+    "appDesc": "২–৮ জনের বোর্ড গেম, বিতর্ক ও সভার জন্য অফলাইন পালা টাইমার।",
     "pastTitle": "সংস্করণের ইতিহাস",
     "pastCurrent": "বর্তমান সংস্করণ",
     "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
@@ -597,10 +2290,60 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "modeLabel": "ধরন",
+    "modePool": "মোট সময়",
+    "modeTurn": "প্রতি পালা",
+    "modePoolHint": "প্রত্যেকের নিজস্ব সময় ও ঐচ্ছিক বাড়তি সেকেন্ড।",
+    "modeTurnHint": "প্রতি পালায় রিসেট ও মোট সময় হিসাব।",
+    "soundOn": "শব্দ চালু",
+    "soundOff": "নীরব",
+    "timeLabel": "সময়",
+    "incLabel": "বাড়তি",
+    "playersLabel": "জন",
+    "addPlayer": "যোগ করুন",
+    "removePlayer": "কমান",
+    "playerDefault": "জন {n}",
+    "start": "শুরু",
+    "roundLabel": "রাউন্ড",
+    "activeLabel": "সক্রিয়",
+    "runningTag": "চলছে",
+    "pausedTag": "বিরতি",
+    "finalTenTag": "শেষ ১০সে",
+    "timeUpTag": "সময় শেষ",
+    "doneTag": "শেষ",
+    "tapNext": "পরবর্তীর জন্য ট্যাপ",
+    "tapResume": "চালু করতে ট্যাপ",
+    "turnElapsed": "পালা {t}",
+    "pause": "বিরতি",
+    "resume": "চালু",
+    "markDone": "শেষ/বাদ",
+    "stats": "হিসাব",
+    "sessionDone": "শেষ হয়েছে",
+    "totalTime": "মোট সময়",
+    "colPlayer": "নাম",
+    "colUsed": "ব্যয়",
+    "colTurns": "পালা",
+    "colAvg": "গড়",
+    "playAgain": "আবার",
+    "backToSetup": "সেটিং",
+    "statsTitle": "পরিসংখ্যান",
+    "restart": "পুনরায়",
+    "confirmRestart": "নিশ্চিত",
+    "confirmExit": "বেরোন",
+    "confirmHint": "নিশ্চিত করতে আবার ট্যাপ করুন।",
+    "restorePlayer": "ফিরান",
+    "finishPlayer": "শেষ",
+    "shareTool": "শেয়ার",
+    "linkCopied": "লিংক কপি হয়েছে",
+    "copyFailed": "কপি হয়নি",
+    "helpIntro": "এক ডিভাইসে ২–৮ জনের পালা হিসাব করুন। অফলাইনে চলে।",
+    "helpKeys": "কী: Space = পরবর্তী, P = বিরতি/চালু।"
   },
   "id": {
     "name": "Bahasa Indonesia",
+    "appTitle": "Pengatur Giliran",
+    "appDesc": "Pengatur waktu giliran offline untuk 2–8 orang saat bermain, debat, dan rapat.",
     "pastTitle": "Riwayat versi",
     "pastCurrent": "Versi saat ini",
     "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
@@ -628,10 +2371,60 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "modeLabel": "Mode",
+    "modePool": "Total waktu",
+    "modeTurn": "Per giliran",
+    "modePoolHint": "Saldo waktu tiap pemain dengan tambahan opsional.",
+    "modeTurnHint": "Ulang tiap giliran dan catat total waktu.",
+    "soundOn": "Suara aktif",
+    "soundOff": "Bisukan",
+    "timeLabel": "Waktu",
+    "incLabel": "Tambahan",
+    "playersLabel": "Orang",
+    "addPlayer": "Tambah",
+    "removePlayer": "Kurangi",
+    "playerDefault": "Pemain {n}",
+    "start": "Mulai",
+    "roundLabel": "Ronde",
+    "activeLabel": "Aktif",
+    "runningTag": "Berjalan",
+    "pausedTag": "Jeda",
+    "finalTenTag": "10d akhir",
+    "timeUpTag": "Waktu habis",
+    "doneTag": "Selesai",
+    "tapNext": "Ketuk untuk lanjut",
+    "tapResume": "Ketuk untuk mulai lagi",
+    "turnElapsed": "Giliran {t}",
+    "pause": "Jeda",
+    "resume": "Lanjut",
+    "markDone": "Selesai",
+    "stats": "Stats",
+    "sessionDone": "Sesi selesai",
+    "totalTime": "Total",
+    "colPlayer": "Nama",
+    "colUsed": "Pakai",
+    "colTurns": "Giliran",
+    "colAvg": "Rata",
+    "playAgain": "Ulangi",
+    "backToSetup": "Setelan",
+    "statsTitle": "Statistik",
+    "restart": "Mulai ulang",
+    "confirmRestart": "Konfirmasi",
+    "confirmExit": "Keluar",
+    "confirmHint": "Ketuk lagi untuk konfirmasi.",
+    "restorePlayer": "Aktif",
+    "finishPlayer": "Selesai",
+    "shareTool": "Bagikan",
+    "linkCopied": "Tautan disalin",
+    "copyFailed": "Gagal menyalin",
+    "helpIntro": "Kelola giliran 2–8 orang di satu perangkat. Offline tanpa unggahan.",
+    "helpKeys": "Pintasan: Spasi = lanjut, P = jeda."
   },
   "vi": {
     "name": "Tiếng Việt",
+    "appTitle": "Hẹn giờ lượt",
+    "appDesc": "Bộ hẹn giờ lượt ngoại tuyến cho 2–8 người khi chơi cờ, tranh biện và họp.",
     "pastTitle": "Lịch sử phiên bản",
     "pastCurrent": "Phiên bản hiện tại",
     "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
@@ -659,10 +2452,60 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "modeLabel": "Chế độ",
+    "modePool": "Tổng thời gian",
+    "modeTurn": "Mỗi lượt",
+    "modePoolHint": "Quỹ thời gian riêng kèm cộng giây tùy chọn.",
+    "modeTurnHint": "Đặt lại mỗi lượt và cộng dồn tổng giờ.",
+    "soundOn": "Bật tiếng",
+    "soundOff": "Tắt tiếng",
+    "timeLabel": "Thời gian",
+    "incLabel": "Cộng giây",
+    "playersLabel": "Số người",
+    "addPlayer": "Thêm",
+    "removePlayer": "Bớt",
+    "playerDefault": "Người {n}",
+    "start": "Bắt đầu",
+    "roundLabel": "Vòng",
+    "activeLabel": "Còn lại",
+    "runningTag": "Đang chạy",
+    "pausedTag": "Tạm dừng",
+    "finalTenTag": "10s cuối",
+    "timeUpTag": "Hết giờ",
+    "doneTag": "Xong",
+    "tapNext": "Chạm sang người kế",
+    "tapResume": "Chạm để tiếp tục",
+    "turnElapsed": "Lượt {t}",
+    "pause": "Tạm dừng",
+    "resume": "Tiếp tục",
+    "markDone": "Xong / Bỏ",
+    "stats": "Thống kê",
+    "sessionDone": "Đã hoàn tất",
+    "totalTime": "Tổng",
+    "colPlayer": "Tên",
+    "colUsed": "Đã dùng",
+    "colTurns": "Lượt",
+    "colAvg": "TB",
+    "playAgain": "Chơi lại",
+    "backToSetup": "Cài đặt",
+    "statsTitle": "Thống kê",
+    "restart": "Đặt lại",
+    "confirmRestart": "Xác nhận",
+    "confirmExit": "Thoát",
+    "confirmHint": "Chạm lần nữa để xác nhận.",
+    "restorePlayer": "Bật lại",
+    "finishPlayer": "Xong",
+    "shareTool": "Chia sẻ",
+    "linkCopied": "Đã sao chép",
+    "copyFailed": "Không sao chép được",
+    "helpIntro": "Quản lý lượt cho 2–8 người trên một máy. Ngoại tuyến hoàn toàn.",
+    "helpKeys": "Phím tắt: Space = kế tiếp, P = tạm dừng."
   },
   "th": {
     "name": "ไทย",
+    "appTitle": "จับเวลาผลัด",
+    "appDesc": "นาฬิกาจับเวลาสลับตาแบบออฟไลน์สำหรับ 2–8 คน เหมาะกับบอร์ดเกม โต้วาที และประชุม",
     "pastTitle": "ประวัติเวอร์ชัน",
     "pastCurrent": "เวอร์ชันปัจจุบัน",
     "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
@@ -690,7 +2533,55 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "modeLabel": "โหมด",
+    "modePool": "เวลารวม",
+    "modeTurn": "ต่อรอบ",
+    "modePoolHint": "เวลาส่วนตัวแต่ละคน พร้อมเพิ่มวินาทีต่อตาได้",
+    "modeTurnHint": "รีเซ็ตทุกตาและเก็บเวลารวมที่ใช้งาน",
+    "soundOn": "เปิดเสียง",
+    "soundOff": "ปิดเสียง",
+    "timeLabel": "เวลา",
+    "incLabel": "เพิ่มวินาที",
+    "playersLabel": "จำนวนคน",
+    "addPlayer": "เพิ่ม",
+    "removePlayer": "ลด",
+    "playerDefault": "คนที่ {n}",
+    "start": "เริ่ม",
+    "roundLabel": "รอบ",
+    "activeLabel": "คงเหลือ",
+    "runningTag": "กำลังจับ",
+    "pausedTag": "พัก",
+    "finalTenTag": "10 วิสุดท้าย",
+    "timeUpTag": "หมดเวลา",
+    "doneTag": "เสร็จ",
+    "tapNext": "แตะเพื่อคนถัดไป",
+    "tapResume": "แตะเพื่อทำต่อ",
+    "turnElapsed": "ตานี้ {t}",
+    "pause": "พัก",
+    "resume": "ต่อ",
+    "markDone": "จบ / ข้าม",
+    "stats": "สถิติ",
+    "sessionDone": "เสร็จสิ้น",
+    "totalTime": "เวลารวม",
+    "colPlayer": "ชื่อ",
+    "colUsed": "ใช้ไป",
+    "colTurns": "ตา",
+    "colAvg": "เฉลี่ย",
+    "playAgain": "เล่นอีก",
+    "backToSetup": "ตั้งค่า",
+    "statsTitle": "สถิติและผู้เล่น",
+    "restart": "เริ่มใหม่",
+    "confirmRestart": "ยืนยัน",
+    "confirmExit": "ออก",
+    "confirmHint": "แตะอีกครั้งเพื่อยืนยัน",
+    "restorePlayer": "คืนค่า",
+    "finishPlayer": "เสร็จ",
+    "shareTool": "แชร์",
+    "linkCopied": "คัดลอกลิงก์แล้ว",
+    "copyFailed": "คัดลอกไม่สำเร็จ",
+    "helpIntro": "จับเวลาสลับตา 2–8 คนในเครื่องเดียว ใช้ออฟไลน์ได้",
+    "helpKeys": "ปุ่มลัด: Space = ถัดไป, P = พัก/ต่อ"
   }
 };
 
@@ -715,12 +2606,577 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+// Pure deterministic state machine and formatting helpers for Multi-Player Turn Timer.
+// No DOM, network, or storage calls here so it runs cleanly in browsers, offline HTML, and Node tests.
+
+const PLAYER_COLORS = Object.freeze([
+  { id: 'sage', hex: '#2f5d4b', soft: '#e2ece7' },
+  { id: 'slate', hex: '#335473', soft: '#e1e9f1' },
+  { id: 'terracotta', hex: '#9b4938', soft: '#f3e3df' },
+  { id: 'ochre', hex: '#865e19', soft: '#f2ead9' },
+  { id: 'plum', hex: '#684361', soft: '#eee3ec' },
+  { id: 'teal', hex: '#2a6069', soft: '#deecef' },
+  { id: 'olive', hex: '#4f612d', soft: '#e6ecdb' },
+  { id: 'umber', hex: '#574c43', soft: '#eae6e2' }
+]);
+
+const ALERT_HEX = '#a63228';
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 8;
+const MIN_TIME_SECONDS = 5;
+const MAX_BASE_SECONDS = 3600 * 5;
+const MAX_TURN_SECONDS = 3600;
+const MAX_INCREMENT_SECONDS = 300;
+const MAX_NAME_LEN = 18;
+
+function clampInt(value, min, max, fallback) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function clampMs(value, min, max, fallback) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function cleanName(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw.replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, MAX_NAME_LEN);
+}
+
+function defaultPrefs() {
+  return {
+    mode: 'pool',
+    playerCount: 4,
+    baseSeconds: 300,
+    turnSeconds: 60,
+    incrementSeconds: 5,
+    soundEnabled: true,
+    playerNames: Array(MAX_PLAYERS).fill('')
+  };
+}
+
+function sanitizePrefs(raw) {
+  const base = defaultPrefs();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+  const mode = raw.mode === 'turn' ? 'turn' : 'pool';
+  const playerCount = clampInt(raw.playerCount, MIN_PLAYERS, MAX_PLAYERS, base.playerCount);
+  const baseSeconds = clampInt(raw.baseSeconds, MIN_TIME_SECONDS, MAX_BASE_SECONDS, base.baseSeconds);
+  const turnSeconds = clampInt(raw.turnSeconds, MIN_TIME_SECONDS, MAX_TURN_SECONDS, base.turnSeconds);
+  const incrementSeconds = clampInt(raw.incrementSeconds, 0, MAX_INCREMENT_SECONDS, base.incrementSeconds);
+  const soundEnabled = typeof raw.soundEnabled === 'boolean' ? raw.soundEnabled : base.soundEnabled;
+  const playerNames = Array.from({ length: MAX_PLAYERS }, (_, i) => {
+    const entry = Array.isArray(raw.playerNames) ? raw.playerNames[i] : '';
+    return cleanName(entry);
+  });
+  return { mode, playerCount, baseSeconds, turnSeconds, incrementSeconds, soundEnabled, playerNames };
+}
+
+function formatClock(ms, options = {}) {
+  const safe = Number.isFinite(ms) ? ms : 0;
+  const absMs = Math.max(0, Math.abs(safe));
+  // Ceil remaining countdown so 00:01 stays until the instant time actually hits 0.
+  const totalSec = options.mode === 'elapsed'
+    ? Math.floor(absMs / 1000)
+    : Math.ceil(absMs / 1000);
+  const hours = Math.floor(totalSec / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+  const mm = String(minutes).padStart(2, '0');
+  const ss = String(seconds).padStart(2, '0');
+  const core = hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+  return options.prefix ? options.prefix + core : core;
+}
+
+function createSession(rawPrefs, nowMs = Date.now(), labelFn) {
+  const prefs = sanitizePrefs(rawPrefs);
+  const baseMs = prefs.baseSeconds * 1000;
+  const turnMs = prefs.turnSeconds * 1000;
+  const incrementMs = prefs.mode === 'pool' ? prefs.incrementSeconds * 1000 : 0;
+  const getLabel = typeof labelFn === 'function' ? labelFn : (i => `P${i + 1}`);
+  const players = Array.from({ length: prefs.playerCount }, (_, i) => ({
+    id: i + 1,
+    colorIndex: i % PLAYER_COLORS.length,
+    name: prefs.playerNames[i] || cleanName(getLabel(i)) || `P${i + 1}`,
+    remainingMs: prefs.mode === 'pool' ? baseMs : turnMs,
+    usedMs: 0,
+    turns: 0,
+    done: false,
+    timedOut: false,
+    overtimeMs: 0
+  }));
+  return {
+    v: 1,
+    phase: 'running',
+    mode: prefs.mode,
+    baseMs,
+    turnMs,
+    incrementMs,
+    round: 1,
+    turnNumber: 1,
+    activeIndex: 0,
+    turnStartedMs: nowMs,
+    currentTurnElapsedMs: 0,
+    totalElapsedMs: 0,
+    players,
+    lastAlertSecond: null,
+    timeUpChimed: false
+  };
+}
+
+function countActivePlayers(session) {
+  if (!session || !Array.isArray(session.players)) return 0;
+  let n = 0;
+  for (const p of session.players) if (!p.done) n++;
+  return n;
+}
+
+function getLiveDeltaMs(session, nowMs) {
+  if (!session || session.phase !== 'running' || !Number.isFinite(session.turnStartedMs)) return 0;
+  return Math.max(0, nowMs - session.turnStartedMs);
+}
+
+function getSnapshot(session, nowMs = Date.now()) {
+  if (!session || !Array.isArray(session.players) || !session.players.length) {
+    return null;
+  }
+  const activeIndex = clampInt(session.activeIndex, 0, session.players.length - 1, 0);
+  const active = session.players[activeIndex];
+  const liveDelta = getLiveDeltaMs(session, nowMs);
+  const turnElapsedMs = session.currentTurnElapsedMs + liveDelta;
+  const totalElapsedMs = session.totalElapsedMs + liveDelta;
+
+  let remainingMs = 0;
+  let overtimeMs = active.overtimeMs || 0;
+  let referenceMs = session.mode === 'pool' ? session.baseMs : session.turnMs;
+
+  if (session.mode === 'pool') {
+    const rawRemaining = active.remainingMs - liveDelta;
+    if (rawRemaining > 0) {
+      remainingMs = rawRemaining;
+    } else {
+      remainingMs = 0;
+      overtimeMs = (active.overtimeMs || 0) + Math.max(0, liveDelta - active.remainingMs);
+    }
+    referenceMs = Math.max(referenceMs, active.remainingMs + active.usedMs, 1000);
+  } else {
+    const rawRemaining = active.remainingMs - liveDelta;
+    if (rawRemaining > 0) {
+      remainingMs = rawRemaining;
+    } else {
+      remainingMs = 0;
+      overtimeMs = (active.overtimeMs || 0) + Math.max(0, liveDelta - active.remainingMs);
+    }
+    referenceMs = Math.max(session.turnMs, 1000);
+  }
+
+  const isTimeUp = session.phase !== 'finished' && remainingMs <= 0;
+  const isFinalTen = session.phase !== 'finished' && remainingMs > 0 && remainingMs <= 10_000;
+  const ratio = Math.min(1, Math.max(0, remainingMs / Math.max(1, referenceMs)));
+
+  return {
+    activeIndex,
+    active,
+    turnElapsedMs,
+    totalElapsedMs,
+    remainingMs,
+    overtimeMs,
+    ratio,
+    isFinalTen,
+    isTimeUp,
+    remainingDisplaySec: Math.ceil(remainingMs / 1000),
+    activeCount: countActivePlayers(session)
+  };
+}
+
+function commitElapsed(session, nowMs) {
+  if (!session || session.phase !== 'running') return 0;
+  const delta = getLiveDeltaMs(session, nowMs);
+  const p = session.players[session.activeIndex];
+  if (p) {
+    p.usedMs += delta;
+    if (delta >= p.remainingMs) {
+      p.overtimeMs = (p.overtimeMs || 0) + (delta - p.remainingMs);
+      p.remainingMs = 0;
+      p.timedOut = true;
+    } else {
+      p.remainingMs -= delta;
+    }
+  }
+  session.currentTurnElapsedMs += delta;
+  session.totalElapsedMs += delta;
+  session.turnStartedMs = nowMs;
+  return delta;
+}
+
+function findNextActiveIndex(players, fromIndex) {
+  const len = players.length;
+  for (let step = 1; step <= len; step++) {
+    const idx = (fromIndex + step) % len;
+    if (!players[idx].done) {
+      return { index: idx, wrapped: idx <= fromIndex };
+    }
+  }
+  return { index: -1, wrapped: false };
+}
+
+function consumeSoundCue(session, nowMs = Date.now()) {
+  if (!session || session.phase !== 'running') return null;
+  const snap = getSnapshot(session, nowMs);
+  if (!snap) return null;
+  if (snap.isTimeUp) {
+    if (!session.timeUpChimed) {
+      session.timeUpChimed = true;
+      session.lastAlertSecond = 0;
+      return 'timeup';
+    }
+    return null;
+  }
+  const sec = snap.remainingDisplaySec;
+  if (sec <= 10 && sec > 0 && sec !== session.lastAlertSecond) {
+    session.lastAlertSecond = sec;
+    if (sec === 10) return 'warn10';
+    if (sec <= 3) return 'tick';
+  }
+  return null;
+}
+
+function togglePause(session, nowMs = Date.now()) {
+  if (!session) return session;
+  if (session.phase === 'running') {
+    commitElapsed(session, nowMs);
+    session.phase = 'paused';
+    session.turnStartedMs = null;
+  } else if (session.phase === 'paused') {
+    session.phase = 'running';
+    session.turnStartedMs = nowMs;
+  }
+  return session;
+}
+
+function advanceTurn(session, nowMs = Date.now(), options = {}) {
+  if (!session || session.phase === 'finished') return session;
+  const wasRunning = session.phase === 'running';
+  if (wasRunning) {
+    commitElapsed(session, nowMs);
+  }
+  const current = session.players[session.activeIndex];
+  if (current) {
+    if (session.currentTurnElapsedMs > 0 || !options.markDone) {
+      current.turns += 1;
+    }
+    if (options.markDone) {
+      current.done = true;
+    } else if (session.mode === 'pool') {
+      current.remainingMs += session.incrementMs;
+      if (current.remainingMs > 0) current.overtimeMs = 0;
+    } else {
+      current.remainingMs = session.turnMs;
+      current.overtimeMs = 0;
+      current.timedOut = false;
+    }
+  }
+
+  const next = findNextActiveIndex(session.players, session.activeIndex);
+  if (next.index === -1) {
+    session.phase = 'finished';
+    session.turnStartedMs = null;
+    session.currentTurnElapsedMs = 0;
+    session.lastAlertSecond = null;
+    session.timeUpChimed = false;
+    return session;
+  }
+
+  // In single-remaining-player mode, looping back still increments round.
+  if (next.wrapped) session.round += 1;
+  session.activeIndex = next.index;
+  session.turnNumber += 1;
+  session.currentTurnElapsedMs = 0;
+  session.lastAlertSecond = null;
+  session.timeUpChimed = false;
+
+  const incoming = session.players[next.index];
+  if (session.mode === 'turn') {
+    incoming.remainingMs = session.turnMs;
+    incoming.overtimeMs = 0;
+    incoming.timedOut = false;
+  }
+
+  if (options.autoResume !== false && wasRunning) {
+    session.phase = 'running';
+    session.turnStartedMs = nowMs;
+  } else {
+    session.turnStartedMs = session.phase === 'running' ? nowMs : null;
+  }
+  return session;
+}
+
+function togglePlayerDone(session, index, nowMs = Date.now()) {
+  if (!session || !session.players[index]) return session;
+  const target = session.players[index];
+  if (target.done) {
+    target.done = false;
+    if (session.phase === 'finished') {
+      session.phase = 'paused';
+      session.activeIndex = index;
+      session.currentTurnElapsedMs = 0;
+      session.turnStartedMs = null;
+      session.lastAlertSecond = null;
+      session.timeUpChimed = false;
+      if (session.mode === 'turn') {
+        target.remainingMs = session.turnMs;
+        target.overtimeMs = 0;
+        target.timedOut = false;
+      }
+    }
+    return session;
+  }
+  if (index === session.activeIndex && session.phase !== 'finished') {
+    return advanceTurn(session, nowMs, { markDone: true });
+  }
+  target.done = true;
+  if (countActivePlayers(session) === 0) {
+    if (session.phase === 'running') commitElapsed(session, nowMs);
+    session.phase = 'finished';
+    session.turnStartedMs = null;
+  }
+  return session;
+}
+
+function serializeSession(session, nowMs = Date.now()) {
+  if (!session) return null;
+  // Clone without mutating live session; freeze running elapsed at save time.
+  const copy = {
+    v: 1,
+    phase: session.phase === 'running' ? 'paused' : session.phase,
+    mode: session.mode,
+    baseMs: session.baseMs,
+    turnMs: session.turnMs,
+    incrementMs: session.incrementMs,
+    round: session.round,
+    turnNumber: session.turnNumber,
+    activeIndex: session.activeIndex,
+    turnStartedMs: null,
+    currentTurnElapsedMs: session.currentTurnElapsedMs,
+    totalElapsedMs: session.totalElapsedMs,
+    lastAlertSecond: session.lastAlertSecond,
+    timeUpChimed: Boolean(session.timeUpChimed),
+    players: session.players.map(p => ({ ...p }))
+  };
+  if (session.phase === 'running') {
+    const delta = getLiveDeltaMs(session, nowMs);
+    const active = copy.players[copy.activeIndex];
+    if (active) {
+      active.usedMs += delta;
+      if (delta >= active.remainingMs) {
+        active.overtimeMs = (active.overtimeMs || 0) + (delta - active.remainingMs);
+        active.remainingMs = 0;
+        active.timedOut = true;
+      } else {
+        active.remainingMs -= delta;
+      }
+    }
+    copy.currentTurnElapsedMs += delta;
+    copy.totalElapsedMs += delta;
+  }
+  return copy;
+}
+
+function restoreSession(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (!Array.isArray(raw.players) || raw.players.length < MIN_PLAYERS || raw.players.length > MAX_PLAYERS) {
+    return null;
+  }
+  const mode = raw.mode === 'turn' ? 'turn' : 'pool';
+  const baseMs = clampMs(raw.baseMs, MIN_TIME_SECONDS * 1000, MAX_BASE_SECONDS * 1000, 300_000);
+  const turnMs = clampMs(raw.turnMs, MIN_TIME_SECONDS * 1000, MAX_TURN_SECONDS * 1000, 60_000);
+  const incrementMs = clampMs(raw.incrementMs, 0, MAX_INCREMENT_SECONDS * 1000, 0);
+  const players = raw.players.map((p, i) => ({
+    id: i + 1,
+    colorIndex: clampInt(p?.colorIndex, 0, PLAYER_COLORS.length - 1, i % PLAYER_COLORS.length),
+    name: cleanName(p?.name) || `P${i + 1}`,
+    remainingMs: clampMs(p?.remainingMs, 0, MAX_BASE_SECONDS * 2000, mode === 'pool' ? baseMs : turnMs),
+    usedMs: clampMs(p?.usedMs, 0, MAX_BASE_SECONDS * 24000, 0),
+    turns: clampInt(p?.turns, 0, 100000, 0),
+    done: Boolean(p?.done),
+    timedOut: Boolean(p?.timedOut),
+    overtimeMs: clampMs(p?.overtimeMs, 0, MAX_BASE_SECONDS * 24000, 0)
+  }));
+  const activeCount = players.filter(p => !p.done).length;
+  let phase = ['paused', 'finished'].includes(raw.phase) ? raw.phase : 'paused';
+  if (activeCount === 0) phase = 'finished';
+  const activeIndex = clampInt(raw.activeIndex, 0, players.length - 1, 0);
+  return {
+    v: 1,
+    phase,
+    mode,
+    baseMs,
+    turnMs,
+    incrementMs,
+    round: clampInt(raw.round, 1, 100000, 1),
+    turnNumber: clampInt(raw.turnNumber, 1, 1000000, 1),
+    activeIndex,
+    turnStartedMs: null,
+    currentTurnElapsedMs: clampMs(raw.currentTurnElapsedMs, 0, MAX_BASE_SECONDS * 24000, 0),
+    totalElapsedMs: clampMs(raw.totalElapsedMs, 0, MAX_BASE_SECONDS * 24000, 0),
+    players,
+    lastAlertSecond: Number.isInteger(raw.lastAlertSecond) ? raw.lastAlertSecond : null,
+    timeUpChimed: Boolean(raw.timeUpChimed)
+  };
+}
+
+function getStatsRows(session, nowMs = Date.now()) {
+  if (!session || !Array.isArray(session.players)) return [];
+  const snap = getSnapshot(session, nowMs);
+  const liveDelta = getLiveDeltaMs(session, nowMs);
+  return session.players.map((p, index) => {
+    const isActive = session.phase !== 'finished' && index === session.activeIndex;
+    const usedMs = p.usedMs + (isActive ? liveDelta : 0);
+    const remainingMs = isActive && snap ? snap.remainingMs : p.remainingMs;
+    const overtimeMs = isActive && snap ? snap.overtimeMs : (p.overtimeMs || 0);
+    const completedTurns = p.turns;
+    const avgMs = completedTurns > 0 ? Math.round(usedMs / completedTurns) : (usedMs > 0 ? Math.round(usedMs) : 0);
+    return {
+      index,
+      name: p.name,
+      color: PLAYER_COLORS[p.colorIndex % PLAYER_COLORS.length],
+      usedMs,
+      turns: p.turns,
+      avgMs,
+      remainingMs,
+      overtimeMs,
+      done: p.done,
+      timedOut: p.timedOut || (isActive && snap ? snap.isTimeUp : false),
+      isActive
+    };
+  });
+}
+
+const TurnTimerCore = {
+  PLAYER_COLORS,
+  ALERT_HEX,
+  MIN_PLAYERS,
+  MAX_PLAYERS,
+  MIN_TIME_SECONDS,
+  MAX_BASE_SECONDS,
+  MAX_TURN_SECONDS,
+  MAX_INCREMENT_SECONDS,
+  MAX_NAME_LEN,
+  clampInt,
+  cleanName,
+  defaultPrefs,
+  sanitizePrefs,
+  formatClock,
+  createSession,
+  countActivePlayers,
+  getSnapshot,
+  consumeSoundCue,
+  togglePause,
+  advanceTurn,
+  togglePlayerDone,
+  serializeSession,
+  restoreSession,
+  getStatsRows
+};
+
+if (typeof module !== 'undefined') module.exports = TurnTimerCore;
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
-const storageKey = 'turn-timer.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
+const PREFS_KEY = 'turn-timer.prefs';
+const SESSION_KEY = 'turn-timer.session';
+const LANG_KEY = 'turn-timer.language';
+const CANONICAL_URL = 'https://peterkuo.github.io/turn-timer/';
+const POOL_PRESETS = [60, 180, 300, 600, 900];
+const TURN_PRESETS = [30, 45, 60, 120, 180, 300];
+const INC_PRESETS = [0, 5, 10, 15, 30];
+
+const languageSelect = el('language');
+const helpDialog = el('helpDialog');
+const statsDialog = el('statsDialog');
 const toast = el('toast');
+
 let toastTimer = 0;
+let rafId = 0;
+let bgTimerId = 0;
+let wakeLock = null;
+let audioCtx = null;
+let confirmAction = null;
+let confirmTimer = 0;
+let lastStripSig = '';
+let lastSaveMs = 0;
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function dict() {
+  return messages[currentLang()] || messages.en;
+}
+
+function fmtTemplate(str, map) {
+  return String(str ?? '').replace(/\{(\w+)\}/g, (_, k) => (k in map ? String(map[k]) : ''));
+}
+
+function loadPrefs() {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (!raw) return TurnTimerCore.defaultPrefs();
+    return TurnTimerCore.sanitizePrefs(JSON.parse(raw));
+  } catch {
+    return TurnTimerCore.defaultPrefs();
+  }
+}
+
+function savePrefs() {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch {}
+}
+
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    return TurnTimerCore.restoreSession(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(force = false) {
+  if (!session) return;
+  const now = Date.now();
+  if (!force && now - lastSaveMs < 1500) return;
+  lastSaveMs = now;
+  try {
+    const snap = TurnTimerCore.serializeSession(session, now);
+    if (snap) localStorage.setItem(SESSION_KEY, JSON.stringify(snap));
+  } catch {}
+}
+
+function clearSavedSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {}
+}
+
+let prefs = loadPrefs();
+let session = loadSession();
+
+// Exposed globally for site.js update reload safety check.
+function isSafeToReload() {
+  return !session || session.phase === 'finished';
+}
+window.isSafeToReload = isSafeToReload;
+
 function showToast(message, durationMs = 1800) {
   if (!toast) return;
   clearTimeout(toastTimer);
@@ -737,51 +3193,739 @@ function showToast(message, durationMs = 1800) {
     }
   }, durationMs);
 }
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+// Gentle Web Audio chime synthesizer (zero external audio files).
+function ensureAudio() {
+  if (!prefs.soundEnabled) return null;
+  const Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return null;
+  try {
+    if (!audioCtx) audioCtx = new Ctor();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch {
+    return null;
+  }
+}
+
+function suspendAudio() {
+  if (audioCtx && audioCtx.state === 'running') {
+    try { audioCtx.suspend().catch(() => {}); } catch {}
+  }
+}
+
+function closeAudio() {
+  if (audioCtx) {
+    try { audioCtx.close().catch(() => {}); } catch {}
+    audioCtx = null;
+  }
+}
+
+function playTone(freq, startOffset, duration, gainPeak, type = 'sine') {
+  const ctx = ensureAudio();
+  if (!ctx || ctx.state !== 'running') return;
+  try {
+    const t0 = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(gainPeak, t0 + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  } catch {}
+}
+
+function playCue(cue) {
+  if (!prefs.soundEnabled || !cue) return;
+  if (cue === 'warn10') {
+    playTone(587.33, 0, 0.16, 0.11, 'triangle');
+  } else if (cue === 'tick') {
+    playTone(698.46, 0, 0.09, 0.09, 'sine');
+  } else if (cue === 'timeup') {
+    playTone(523.25, 0, 0.28, 0.15, 'triangle');
+    playTone(392.0, 0.16, 0.42, 0.14, 'sine');
+  } else if (cue === 'next') {
+    playTone(493.88, 0, 0.06, 0.055, 'sine');
+  }
+}
+
+async function syncWakeLock() {
+  const want = Boolean(session && session.phase === 'running' && document.visibilityState === 'visible');
+  if (want) {
+    if (!wakeLock && navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; }, { once: true });
+      } catch {
+        wakeLock = null;
+      }
+    }
+  } else if (wakeLock) {
+    const lock = wakeLock;
+    wakeLock = null;
+    try { await lock.release(); } catch {}
+  }
+}
+
+function playerDefaultName(index) {
+  return fmtTemplate(dict().playerDefault, { n: index + 1 });
+}
+
+function formatPreset(seconds) {
+  if (seconds < 60) return `${seconds}s`;
+  if (seconds % 60 === 0) return `${seconds / 60}m`;
+  return `${Math.floor(seconds / 60)}m${seconds % 60}s`;
+}
+
+function renderSoundState() {
+  const pressed = prefs.soundEnabled ? 'true' : 'false';
+  el('soundToggleSetup').setAttribute('aria-pressed', pressed);
+  el('soundTogglePlay').setAttribute('aria-pressed', pressed);
+  el('soundTogglePlay').setAttribute('aria-label', prefs.soundEnabled ? dict().soundOn : dict().soundOff);
+  el('soundToggleSetupLabel').textContent = prefs.soundEnabled ? dict().soundOn : dict().soundOff;
+}
+
+function renderSetup() {
+  const t = dict();
+  const isPool = prefs.mode === 'pool';
+  el('modePoolBtn').setAttribute('aria-pressed', String(isPool));
+  el('modeTurnBtn').setAttribute('aria-pressed', String(!isPool));
+  el('modeHint').textContent = isPool ? t.modePoolHint : t.modeTurnHint;
+  el('incrementBlock').hidden = !isPool;
+
+  const activeSeconds = isPool ? prefs.baseSeconds : prefs.turnSeconds;
+  el('timePreview').textContent = TurnTimerCore.formatClock(activeSeconds * 1000, { mode: 'elapsed' });
+  el('incPreview').textContent = `+${prefs.incrementSeconds}s`;
+
+  const timePresets = el('timePresets');
+  timePresets.replaceChildren();
+  for (const sec of isPool ? POOL_PRESETS : TURN_PRESETS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-btn';
+    btn.dir = 'ltr';
+    btn.textContent = formatPreset(sec);
+    btn.setAttribute('aria-pressed', String(activeSeconds === sec));
+    btn.onclick = () => {
+      if (prefs.mode === 'pool') prefs.baseSeconds = sec;
+      else prefs.turnSeconds = sec;
+      savePrefs();
+      renderSetup();
+    };
+    timePresets.append(btn);
+  }
+
+  const incPresets = el('incPresets');
+  incPresets.replaceChildren();
+  for (const sec of INC_PRESETS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-btn';
+    btn.dir = 'ltr';
+    btn.textContent = sec === 0 ? '0s' : `+${sec}s`;
+    btn.setAttribute('aria-pressed', String(prefs.incrementSeconds === sec));
+    btn.onclick = () => {
+      prefs.incrementSeconds = sec;
+      savePrefs();
+      renderSetup();
+    };
+    incPresets.append(btn);
+  }
+
+  el('playerCountOut').textContent = String(prefs.playerCount);
+  el('playersMinus').disabled = prefs.playerCount <= TurnTimerCore.MIN_PLAYERS;
+  el('playersPlus').disabled = prefs.playerCount >= TurnTimerCore.MAX_PLAYERS;
+  el('playersMinus').setAttribute('aria-label', t.removePlayer);
+  el('playersPlus').setAttribute('aria-label', t.addPlayer);
+
+  const grid = el('playerNamesGrid');
+  grid.replaceChildren();
+  for (let i = 0; i < prefs.playerCount; i++) {
+    const chip = document.createElement('label');
+    chip.className = 'name-chip';
+    const dot = document.createElement('span');
+    dot.className = 'chip-dot';
+    dot.style.background = TurnTimerCore.PLAYER_COLORS[i % TurnTimerCore.PLAYER_COLORS.length].hex;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'name-input';
+    input.maxLength = TurnTimerCore.MAX_NAME_LEN;
+    input.value = prefs.playerNames[i] || '';
+    input.placeholder = playerDefaultName(i);
+    input.setAttribute('aria-label', playerDefaultName(i));
+    input.oninput = () => {
+      prefs.playerNames[i] = TurnTimerCore.cleanName(input.value);
+      savePrefs();
+    };
+    chip.append(dot, input);
+    grid.append(chip);
+  }
+
+  renderSoundState();
+}
+
+function adjustTime(deltaSec) {
+  if (prefs.mode === 'pool') {
+    prefs.baseSeconds = TurnTimerCore.clampInt(
+      prefs.baseSeconds + deltaSec,
+      TurnTimerCore.MIN_TIME_SECONDS,
+      TurnTimerCore.MAX_BASE_SECONDS,
+      prefs.baseSeconds
+    );
+  } else {
+    prefs.turnSeconds = TurnTimerCore.clampInt(
+      prefs.turnSeconds + deltaSec,
+      TurnTimerCore.MIN_TIME_SECONDS,
+      TurnTimerCore.MAX_TURN_SECONDS,
+      prefs.turnSeconds
+    );
+  }
+  savePrefs();
+  renderSetup();
+}
+
+function renderPlayerStrip(snap) {
+  if (!session || !snap) return;
+  const sig = session.players.map((p, i) => {
+    const remSec = i === snap.activeIndex
+      ? Math.ceil(snap.remainingMs / 1000)
+      : Math.ceil(p.remainingMs / 1000);
+    return `${p.name}|${remSec}|${p.done ? 1 : 0}|${p.timedOut ? 1 : 0}|${i === snap.activeIndex ? 1 : 0}`;
+  }).join(';');
+  if (sig === lastStripSig) return;
+  lastStripSig = sig;
+
+  const strip = el('playerStrip');
+  const t = dict();
+  strip.replaceChildren();
+  session.players.forEach((p, idx) => {
+    const color = TurnTimerCore.PLAYER_COLORS[p.colorIndex % TurnTimerCore.PLAYER_COLORS.length];
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'strip-chip';
+    chip.setAttribute('role', 'listitem');
+    chip.style.setProperty('--chip-color', color.hex);
+    chip.style.setProperty('--chip-soft', color.soft);
+    if (idx === snap.activeIndex) chip.classList.add('is-active');
+    if (p.done) chip.classList.add('is-done');
+    const remMs = idx === snap.activeIndex ? snap.remainingMs : p.remainingMs;
+    const isOut = p.timedOut || (idx === snap.activeIndex && snap.isTimeUp);
+    if (isOut) chip.classList.add('is-timeout');
+    const nameEl = document.createElement('span');
+    nameEl.className = 'strip-name';
+    nameEl.textContent = p.name;
+    const timeEl = document.createElement('span');
+    timeEl.className = 'strip-time';
+    timeEl.dir = 'ltr';
+    timeEl.textContent = p.done ? t.doneTag : TurnTimerCore.formatClock(remMs);
+    chip.setAttribute('aria-label', `${p.name} ${timeEl.textContent}`);
+    chip.onclick = () => openStatsDialog();
+    chip.append(nameEl, timeEl);
+    strip.append(chip);
+  });
+}
+
+function renderPlayFrame(nowMs = Date.now()) {
+  if (!session || session.phase === 'finished') return;
+  const t = dict();
+  const snap = TurnTimerCore.getSnapshot(session, nowMs);
+  if (!snap) return;
+
+  const cue = TurnTimerCore.consumeSoundCue(session, nowMs);
+  if (cue) playCue(cue);
+
+  const color = TurnTimerCore.PLAYER_COLORS[snap.active.colorIndex % TurnTimerCore.PLAYER_COLORS.length];
+  const pad = el('nextBtn');
+  pad.style.setProperty('--active-color', color.hex);
+  pad.classList.toggle('is-final-ten', snap.isFinalTen);
+  pad.classList.toggle('is-time-up', snap.isTimeUp);
+  pad.classList.toggle('is-paused', session.phase === 'paused');
+
+  el('roundNum').textContent = String(session.round);
+  el('activeCountNum').textContent = `${snap.activeCount}/${session.players.length}`;
+  el('activePlayerName').textContent = snap.active.name;
+
+  let badge = t.runningTag;
+  if (session.phase === 'paused') badge = t.pausedTag;
+  else if (snap.isTimeUp) badge = t.timeUpTag;
+  else if (snap.isFinalTen) badge = t.finalTenTag;
+  el('activeBadge').textContent = badge;
+
+  el('clockDisplay').textContent = TurnTimerCore.formatClock(snap.remainingMs);
+
+  const overtimeEl = el('overtimeDisplay');
+  if (snap.isTimeUp && snap.overtimeMs >= 1000) {
+    overtimeEl.hidden = false;
+    overtimeEl.textContent = TurnTimerCore.formatClock(snap.overtimeMs, { mode: 'elapsed', prefix: '+' });
+  } else {
+    overtimeEl.hidden = true;
+  }
+
+  el('turnMetaDisplay').textContent = fmtTemplate(t.turnElapsed, {
+    t: TurnTimerCore.formatClock(snap.turnElapsedMs, { mode: 'elapsed' })
+  });
+
+  const incTag = el('incTag');
+  if (session.mode === 'pool' && session.incrementMs > 0) {
+    incTag.hidden = false;
+    incTag.textContent = `+${Math.round(session.incrementMs / 1000)}s`;
+  } else {
+    incTag.hidden = true;
+  }
+
+  el('padHint').textContent = session.phase === 'paused' ? t.tapResume : t.tapNext;
+  el('progressFill').style.transform = `scaleX(${snap.ratio.toFixed(4)})`;
+
+  const pauseBtn = el('pauseBtn');
+  pauseBtn.classList.toggle('is-paused', session.phase === 'paused');
+  el('pauseBtnLabel').textContent = session.phase === 'paused' ? t.resume : t.pause;
+
+  renderPlayerStrip(snap);
+  renderSoundState();
+  if (statsDialog.open) renderStatsModal(nowMs);
+  if (session.phase === 'running') saveSession(false);
+}
+
+function renderDoneView() {
+  if (!session) return;
+  const now = Date.now();
+  el('doneTotalTime').textContent = TurnTimerCore.formatClock(session.totalElapsedMs, { mode: 'elapsed' });
+  el('doneRounds').textContent = String(session.round);
+  const body = el('doneTableBody');
+  body.replaceChildren();
+  const rows = TurnTimerCore.getStatsRows(session, now);
+  for (const row of rows) {
+    const tr = document.createElement('tr');
+    const tdName = document.createElement('td');
+    const cell = document.createElement('span');
+    cell.className = 'player-cell';
+    const dot = document.createElement('span');
+    dot.className = 'chip-dot';
+    dot.style.background = row.color.hex;
+    const label = document.createElement('span');
+    label.textContent = row.name;
+    cell.append(dot, label);
+    tdName.append(cell);
+
+    const tdUsed = document.createElement('td');
+    tdUsed.className = 'num-col';
+    tdUsed.dir = 'ltr';
+    tdUsed.textContent = TurnTimerCore.formatClock(row.usedMs, { mode: 'elapsed' });
+
+    const tdTurns = document.createElement('td');
+    tdTurns.className = 'num-col';
+    tdTurns.dir = 'ltr';
+    tdTurns.textContent = String(row.turns);
+
+    const tdAvg = document.createElement('td');
+    tdAvg.className = 'num-col';
+    tdAvg.dir = 'ltr';
+    tdAvg.textContent = row.turns > 0 ? TurnTimerCore.formatClock(row.avgMs, { mode: 'elapsed' }) : '—';
+
+    tr.append(tdName, tdUsed, tdTurns, tdAvg);
+    body.append(tr);
+  }
+}
+
+function disarmConfirm() {
+  clearTimeout(confirmTimer);
+  confirmAction = null;
+  const t = dict();
+  el('restartSessionBtn').textContent = t.restart;
+  el('endSessionBtn').textContent = t.backToSetup;
+  el('confirmNote').hidden = true;
+}
+
+function renderStatsModal(nowMs = Date.now()) {
+  if (!session) return;
+  const t = dict();
+  const snap = TurnTimerCore.getSnapshot(session, nowMs);
+  el('modalTotalTime').textContent = TurnTimerCore.formatClock(
+    snap ? snap.totalElapsedMs : session.totalElapsedMs,
+    { mode: 'elapsed' }
+  );
+  const list = el('statsList');
+  list.replaceChildren();
+  const rows = TurnTimerCore.getStatsRows(session, nowMs);
+  for (const row of rows) {
+    const li = document.createElement('li');
+    li.className = 'stats-item';
+    if (row.done) li.classList.add('is-done');
+    li.style.setProperty('--chip-color', row.color.hex);
+
+    const info = document.createElement('div');
+    info.className = 'stats-item-info';
+    const nameEl = document.createElement('span');
+    nameEl.className = 'stats-item-name';
+    nameEl.textContent = row.name + (row.done ? ` · ${t.doneTag}` : '');
+    const nums = document.createElement('span');
+    nums.className = 'stats-item-nums';
+    nums.dir = 'ltr';
+    const usedText = TurnTimerCore.formatClock(row.usedMs, { mode: 'elapsed' });
+    const remText = TurnTimerCore.formatClock(row.remainingMs);
+    nums.textContent = `${t.colUsed} ${usedText} · ${row.turns}x · ${remText}`;
+    info.append(nameEl, nums);
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'stats-item-btn';
+    toggleBtn.textContent = row.done ? t.restorePlayer : t.finishPlayer;
+    toggleBtn.onclick = () => {
+      disarmConfirm();
+      TurnTimerCore.togglePlayerDone(session, row.index, Date.now());
+      lastStripSig = '';
+      saveSession(true);
+      if (session.phase === 'finished') {
+        statsDialog.close();
+      }
+      renderView();
+    };
+
+    li.append(info, toggleBtn);
+    list.append(li);
+  }
+}
+
+function openStatsDialog() {
+  if (!session) return;
+  disarmConfirm();
+  renderStatsModal(Date.now());
+  if (!statsDialog.open) statsDialog.showModal();
+}
+
+function stopLoops() {
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+  if (bgTimerId) {
+    clearInterval(bgTimerId);
+    bgTimerId = 0;
+  }
+}
+
+function startLoops() {
+  stopLoops();
+  if (!session || session.phase !== 'running') return;
+  if (document.visibilityState === 'visible') {
+    const loop = () => {
+      if (!session || session.phase !== 'running' || document.visibilityState !== 'visible') {
+        rafId = 0;
+        return;
+      }
+      renderPlayFrame(Date.now());
+      rafId = requestAnimationFrame(loop);
+    };
+    rafId = requestAnimationFrame(loop);
+  } else {
+    bgTimerId = setInterval(() => {
+      if (!session || session.phase !== 'running') {
+        stopLoops();
+        return;
+      }
+      const cue = TurnTimerCore.consumeSoundCue(session, Date.now());
+      if (cue) playCue(cue);
+    }, 250);
+  }
+}
+
+function renderView() {
+  const isSetup = !session;
+  const isDone = Boolean(session && session.phase === 'finished');
+  el('setupView').hidden = !isSetup;
+  el('playView').hidden = isSetup || isDone;
+  el('doneView').hidden = !isDone;
+  if (isSetup) {
+    stopLoops();
+    renderSetup();
+  } else if (isDone) {
+    stopLoops();
+    renderDoneView();
+  } else {
+    lastStripSig = '';
+    renderPlayFrame(Date.now());
+    if (session.phase === 'running') startLoops();
+    else stopLoops();
+  }
+  syncWakeLock();
+}
+
+function startNewSession() {
+  ensureAudio();
+  lastStripSig = '';
+  session = TurnTimerCore.createSession(prefs, Date.now(), playerDefaultName);
+  saveSession(true);
+  renderView();
+}
 
 function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
+  const code = currentLang();
+  const t = dict();
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  document.title = t.appTitle;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) metaDesc.setAttribute('content', t.appDesc);
+  const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (appleTitle) appleTitle.setAttribute('content', t.appTitle);
+
+  el('appTitle').textContent = t.appTitle;
+  el('version').textContent = RELEASE + ' · Beta';
+  languageSelect.options[0].textContent = t.auto;
+  languageSelect.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    el(id).setAttribute('aria-label', t[id]);
+  }
+  el('statsClose').setAttribute('aria-label', t.close);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key] !== undefined) node.textContent = t[key];
+  }
   const fb = el('feedback');
   if (fb) {
     const ver = typeof RELEASE === 'string' ? RELEASE : '';
     const params = new URLSearchParams({ app: 'turn-timer', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  lastStripSig = '';
+  disarmConfirm();
+  renderView();
 }
-language.onchange = () => {
-  choice = matchLanguage(language.value);
+
+// Initialize language selector
+languageSelect.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) {
+  languageSelect.add(new Option(text.name, code));
+}
+languageSelect.onchange = () => {
+  choice = matchLanguage(languageSelect.value);
   try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
+    if (choice) localStorage.setItem(LANG_KEY, choice);
+    else localStorage.removeItem(LANG_KEY);
   } catch {}
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    history.replaceState(null, '', url);
   }
   translate();
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-translate();
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+// Header & Help dialog
+el('help').onclick = () => {
+  if (!helpDialog.open) helpDialog.showModal();
+};
+
+el('shareBtn').onclick = async () => {
+  const t = dict();
+  const shareUrl = CANONICAL_URL;
+  if (navigator.share && /^https?:$/.test(location.protocol)) {
+    try {
+      await navigator.share({ title: t.appTitle, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast(t.linkCopied);
+      return;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = shareUrl;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    showToast(ok ? t.linkCopied : t.copyFailed);
+  } catch {
+    showToast(t.copyFailed);
+  }
+};
+
+// Setup controls
+function toggleSound() {
+  prefs.soundEnabled = !prefs.soundEnabled;
+  savePrefs();
+  if (!prefs.soundEnabled) suspendAudio();
+  else {
+    ensureAudio();
+    playCue('next');
+  }
+  renderSoundState();
+}
+el('soundToggleSetup').onclick = toggleSound;
+el('soundTogglePlay').onclick = toggleSound;
+
+el('modePoolBtn').onclick = () => {
+  prefs.mode = 'pool';
+  savePrefs();
+  renderSetup();
+};
+el('modeTurnBtn').onclick = () => {
+  prefs.mode = 'turn';
+  savePrefs();
+  renderSetup();
+};
+el('timeMinusBig').onclick = () => adjustTime(-60);
+el('timeMinusSmall').onclick = () => adjustTime(-15);
+el('timePlusSmall').onclick = () => adjustTime(15);
+el('timePlusBig').onclick = () => adjustTime(60);
+el('playersMinus').onclick = () => {
+  prefs.playerCount = TurnTimerCore.clampInt(
+    prefs.playerCount - 1,
+    TurnTimerCore.MIN_PLAYERS,
+    TurnTimerCore.MAX_PLAYERS,
+    prefs.playerCount
+  );
+  savePrefs();
+  renderSetup();
+};
+el('playersPlus').onclick = () => {
+  prefs.playerCount = TurnTimerCore.clampInt(
+    prefs.playerCount + 1,
+    TurnTimerCore.MIN_PLAYERS,
+    TurnTimerCore.MAX_PLAYERS,
+    prefs.playerCount
+  );
+  savePrefs();
+  renderSetup();
+};
+el('startBtn').onclick = startNewSession;
+
+// Active play controls
+el('nextBtn').onclick = () => {
+  if (!session || session.phase === 'finished') return;
+  ensureAudio();
+  const now = Date.now();
+  if (session.phase === 'paused') {
+    TurnTimerCore.togglePause(session, now);
+    playCue('next');
+  } else {
+    TurnTimerCore.advanceTurn(session, now);
+    playCue('next');
+  }
+  lastStripSig = '';
+  saveSession(true);
+  renderView();
+};
+
+el('pauseBtn').onclick = () => {
+  if (!session || session.phase === 'finished') return;
+  ensureAudio();
+  TurnTimerCore.togglePause(session, Date.now());
+  saveSession(true);
+  renderView();
+};
+
+el('skipBtn').onclick = () => {
+  if (!session || session.phase === 'finished') return;
+  ensureAudio();
+  TurnTimerCore.advanceTurn(session, Date.now(), { markDone: true });
+  lastStripSig = '';
+  saveSession(true);
+  renderView();
+};
+
+el('statsBtn').onclick = openStatsDialog;
+
+// Done view controls
+el('replayBtn').onclick = startNewSession;
+el('backSetupBtn').onclick = () => {
+  session = null;
+  clearSavedSession();
+  renderView();
+};
+
+// Stats modal controls (with 2-step inline confirm)
+statsDialog.addEventListener('close', disarmConfirm);
+function handleConfirmAction(kind, execute) {
+  const t = dict();
+  if (confirmAction !== kind) {
+    disarmConfirm();
+    confirmAction = kind;
+    el('confirmNote').textContent = t.confirmHint;
+    el('confirmNote').hidden = false;
+    if (kind === 'restart') el('restartSessionBtn').textContent = t.confirmRestart;
+    else el('endSessionBtn').textContent = t.confirmExit;
+    confirmTimer = setTimeout(disarmConfirm, 4500);
+    return;
+  }
+  disarmConfirm();
+  statsDialog.close();
+  execute();
+}
+
+el('restartSessionBtn').onclick = () => handleConfirmAction('restart', startNewSession);
+el('endSessionBtn').onclick = () => handleConfirmAction('setup', () => {
+  session = null;
+  clearSavedSession();
+  renderView();
+});
+
+// Keyboard shortcuts during play
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (helpDialog.open || statsDialog.open) return;
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (!session || session.phase === 'finished') return;
+  if (event.code === 'Space' && !event.repeat) {
+    event.preventDefault();
+    el('nextBtn').click();
+  } else if ((event.key === 'p' || event.key === 'P') && !event.repeat) {
+    event.preventDefault();
+    el('pauseBtn').click();
+  }
+});
+
+// Lifecycle safety: accurate wall-clock resume & clean teardown
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    saveSession(true);
+    if (session && session.phase === 'running') {
+      startLoops();
+    } else {
+      suspendAudio();
+    }
+    syncWakeLock();
+  } else {
+    if (session && session.phase === 'running') {
+      renderPlayFrame(Date.now());
+      startLoops();
+    }
+    syncWakeLock();
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  saveSession(true);
+  stopLoops();
+  suspendAudio();
+  closeAudio();
+  if (wakeLock) {
+    const lock = wakeLock;
+    wakeLock = null;
+    try { lock.release().catch(() => {}); } catch {}
+  }
+});
+
+translate();
 </script>
 </body>
 </html>
