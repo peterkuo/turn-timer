@@ -92,3 +92,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs turn-timer --wait 1
 
 - iOS Safari 在部分背景狀態下會暫停 Web Audio 與計時器，回到前景時本工具以牆上時間（`Date.now()`）立即校正顯示，無累積誤差。
 - **下一步**：由常駐窗口「**GH 發布員**」接手執行建倉（`peterkuo/turn-timer`）、推送 `main`、啟用 Pages、線上驗收與投遞 `directory-queue`（標註 `Beta`）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T16:04:49.144Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/turn-timer（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/turn-timer/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs turn-timer --sync --queue` 投遞至 `webApps` 待合批收錄。
